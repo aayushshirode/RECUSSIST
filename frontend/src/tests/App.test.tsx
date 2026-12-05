@@ -57,7 +57,7 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </AuthProvider>
 )
 
-describe('RECUSSIST UI/UX, Themes, Auth & Templates', () => {
+describe('RECUSSIST UI/UX, Cyclic Theme Switcher, Auth & Templates', () => {
   it('updates specialization dropdown dynamically and includes Back to Login on RegisterPage', () => {
     render(
       <TestWrapper>
@@ -94,29 +94,42 @@ describe('RECUSSIST UI/UX, Themes, Auth & Templates', () => {
     expect(pwdInput.type).toBe('text')
   })
 
-  it('supports switching all 4 themes and persists choice in localStorage & root attribute', () => {
+  it('cycles themes with a single tap in exact order without opening a dropdown menu', () => {
+    localStorage.setItem('recussist_theme_preference', 'midnight-black')
     render(
       <TestWrapper>
         <ThemeSwitcher />
       </TestWrapper>
     )
 
-    fireEvent.click(screen.getByLabelText('Switch theme'))
-    fireEvent.click(screen.getByText('Emerald Green'))
-    expect(document.documentElement.getAttribute('data-theme')).toBe('emerald-green')
-    expect(localStorage.getItem('recussist_theme_preference')).toBe('emerald-green')
-
-    fireEvent.click(screen.getByLabelText('Switch theme'))
-    fireEvent.click(screen.getByText('Midnight Black'))
+    const btn = screen.getByRole('button')
+    expect(btn).toHaveTextContent('Midnight Black')
     expect(document.documentElement.getAttribute('data-theme')).toBe('midnight-black')
 
-    fireEvent.click(screen.getByLabelText('Switch theme'))
-    fireEvent.click(screen.getByText('Navy Blue'))
+    // Tap 1: Midnight Black -> Navy Blue
+    fireEvent.click(btn)
+    expect(btn).toHaveTextContent('Navy Blue')
     expect(document.documentElement.getAttribute('data-theme')).toBe('navy-blue')
+    expect(localStorage.getItem('recussist_theme_preference')).toBe('navy-blue')
 
-    fireEvent.click(screen.getByLabelText('Switch theme'))
-    fireEvent.click(screen.getByText('Bright White'))
+    // Tap 2: Navy Blue -> Emerald Green
+    fireEvent.click(btn)
+    expect(btn).toHaveTextContent('Emerald Green')
+    expect(document.documentElement.getAttribute('data-theme')).toBe('emerald-green')
+
+    // Tap 3: Emerald Green -> Bright White
+    fireEvent.click(btn)
+    expect(btn).toHaveTextContent('Bright White')
     expect(document.documentElement.getAttribute('data-theme')).toBe('bright-white')
+
+    // Tap 4: Bright White -> Midnight Black
+    fireEvent.click(btn)
+    expect(btn).toHaveTextContent('Midnight Black')
+    expect(document.documentElement.getAttribute('data-theme')).toBe('midnight-black')
+    expect(localStorage.getItem('recussist_theme_preference')).toBe('midnight-black')
+
+    // Ensure no dropdown/menu role exists
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 
   it('supports 6-digit OTP paste in OtpPinInput', () => {

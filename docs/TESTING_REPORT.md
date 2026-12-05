@@ -44,7 +44,7 @@ npm test        # vitest run -> 1 test file, 6 tests passed
 Verified:
 - Dynamic Specialization dropdown & `Back to Login` navigation on `RegisterPage`.
 - Password visibility toggle, Remember Me, Forgot Password, and Signup links on `LoginPage`.
-- 4-theme switching (`Midnight Black`, `Navy Blue`, `Emerald Green`, `Bright White`) updating `data-theme` and persistence storage.
+- One-tap cyclic 4-theme switching (`Midnight Black` → `Navy Blue` → `Emerald Green` → `Bright White` → `Midnight Black`) without dropdown/menu, updating `data-theme` and persistence storage.
 - 6-digit OTP paste support in `OtpPinInput`.
 - Global Footer brand & copyright rendering.
 - All 4 distinct resume templates rendering with white paper isolation (`.resume-paper-preview`).

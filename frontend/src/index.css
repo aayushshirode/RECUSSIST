@@ -179,14 +179,51 @@
   border-color: var(--border-subtle) !important;
 }
 
-/* Emerald Green Accent Overrides */
+/* Theme Accent & Highlight Overrides across Midnight Black, Navy Blue & Emerald Green */
+[data-theme='midnight-black'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-navy-900,
+[data-theme='midnight-black'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-500,
+[data-theme='navy-blue'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-navy-900,
+[data-theme='navy-blue'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-500,
 [data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-navy-900,
 [data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-500 {
   background-color: var(--accent-primary) !important;
+  color: var(--accent-contrast) !important;
 }
 
-[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).text-electric-500 {
+[data-theme='midnight-black'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-50,
+[data-theme='midnight-black'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-50\/40,
+[data-theme='midnight-black'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-50\/50,
+[data-theme='navy-blue'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-50,
+[data-theme='navy-blue'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-50\/40,
+[data-theme='navy-blue'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-50\/50,
+[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-50,
+[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-50\/40,
+[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).bg-electric-50\/50 {
+  background-color: var(--accent-soft) !important;
+}
+
+[data-theme='midnight-black'] :not(.resume-paper-preview):not(.resume-paper-preview *).border-electric-200,
+[data-theme='midnight-black'] :not(.resume-paper-preview):not(.resume-paper-preview *).border-electric-500,
+[data-theme='navy-blue'] :not(.resume-paper-preview):not(.resume-paper-preview *).border-electric-200,
+[data-theme='navy-blue'] :not(.resume-paper-preview):not(.resume-paper-preview *).border-electric-500,
+[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).border-electric-200,
+[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).border-electric-500 {
+  border-color: var(--accent-primary) !important;
+}
+
+[data-theme='midnight-black'] :not(.resume-paper-preview):not(.resume-paper-preview *).text-electric-500,
+[data-theme='midnight-black'] :not(.resume-paper-preview):not(.resume-paper-preview *).text-navy-700,
+[data-theme='navy-blue'] :not(.resume-paper-preview):not(.resume-paper-preview *).text-electric-500,
+[data-theme='navy-blue'] :not(.resume-paper-preview):not(.resume-paper-preview *).text-navy-700,
+[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).text-electric-500,
+[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).text-navy-700 {
   color: var(--accent-text) !important;
+}
+
+[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).from-navy-800.to-electric-500,
+[data-theme='emerald-green'] :not(.resume-paper-preview):not(.resume-paper-preview *).from-navy-700.to-electric-500 {
+  background-image: none !important;
+  background-color: var(--accent-primary) !important;
 }
 
 /* Reusable Semantic Theme Utilities */
@@ -249,6 +286,21 @@
 
 .animate-page-enter {
   animation: pageFadeIn 200ms ease-out both;
+}
+
+@keyframes themeSwitchPop {
+  0% {
+    opacity: 0.4;
+    transform: rotate(-20deg) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-theme-switch {
+  animation: themeSwitchPop 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

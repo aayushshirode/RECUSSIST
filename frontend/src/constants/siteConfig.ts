@@ -1,5 +1,9 @@
 export type AppTheme = 'midnight-black' | 'navy-blue' | 'emerald-green' | 'bright-white'
 
+/**
+ * Exact cyclic theme transition order:
+ * Midnight Black -> Navy Blue -> Emerald Green -> Bright White -> Midnight Black
+ */
 export const THEME_OPTIONS: Array<{
   id: AppTheme
   label: string
@@ -7,10 +11,10 @@ export const THEME_OPTIONS: Array<{
   description: string
 }> = [
   {
-    id: 'bright-white',
-    label: 'Bright White',
-    swatch: '#FFFFFF',
-    description: 'Clean white canvas with crisp navy accents',
+    id: 'midnight-black',
+    label: 'Midnight Black',
+    swatch: '#090A0F',
+    description: 'High-contrast dark charcoal studio',
   },
   {
     id: 'navy-blue',
@@ -19,16 +23,16 @@ export const THEME_OPTIONS: Array<{
     description: 'Deep professional navy surfaces',
   },
   {
-    id: 'midnight-black',
-    label: 'Midnight Black',
-    swatch: '#090A0F',
-    description: 'High-contrast dark charcoal studio',
-  },
-  {
     id: 'emerald-green',
     label: 'Emerald Green',
     swatch: '#064E3B',
     description: 'Deep emerald surfaces with crisp green accents',
+  },
+  {
+    id: 'bright-white',
+    label: 'Bright White',
+    swatch: '#FFFFFF',
+    description: 'Clean white canvas with crisp navy accents',
   },
 ]
 
