@@ -355,12 +355,19 @@ export const ResumeLibraryPage: React.FC = () => {
                     </button>
                     <button
                       onClick={async () => {
-                        if (item.status === 'ARCHIVED') {
-                          await workspaceApi.unarchiveResume(item.id)
-                        } else {
-                          await workspaceApi.archiveResume(item.id)
+                        setErrorMsg('')
+                        try {
+                          if (item.status === 'ARCHIVED') {
+                            await workspaceApi.unarchiveResume(item.id)
+                            setSuccessMsg(`Restored "${item.title}" to active resumes.`)
+                          } else {
+                            await workspaceApi.archiveResume(item.id)
+                            setSuccessMsg(`Archived "${item.title}".`)
+                          }
+                          loadLibrary()
+                        } catch (err) {
+                          setErrorMsg(extractApiError(err))
                         }
-                        loadLibrary()
                       }}
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
@@ -369,8 +376,14 @@ export const ResumeLibraryPage: React.FC = () => {
                     </button>
                     <button
                       onClick={async () => {
-                        await workspaceApi.softDeleteResume(item.id)
-                        loadLibrary()
+                        setErrorMsg('')
+                        try {
+                          await workspaceApi.softDeleteResume(item.id)
+                          setSuccessMsg(`Moved "${item.title}" to Recycle Bin.`)
+                          loadLibrary()
+                        } catch (err) {
+                          setErrorMsg(extractApiError(err))
+                        }
                       }}
                       className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
                     >
@@ -381,8 +394,14 @@ export const ResumeLibraryPage: React.FC = () => {
                   <>
                     <button
                       onClick={async () => {
-                        await workspaceApi.restoreDeletedResume(item.id)
-                        loadLibrary()
+                        setErrorMsg('')
+                        try {
+                          await workspaceApi.restoreDeletedResume(item.id)
+                          setSuccessMsg(`Restored "${item.title}" from Recycle Bin.`)
+                          loadLibrary()
+                        } catch (err) {
+                          setErrorMsg(extractApiError(err))
+                        }
                       }}
                       className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
                     >
@@ -390,8 +409,14 @@ export const ResumeLibraryPage: React.FC = () => {
                     </button>
                     <button
                       onClick={async () => {
-                        await workspaceApi.permanentlyDeleteResume(item.id)
-                        loadLibrary()
+                        setErrorMsg('')
+                        try {
+                          await workspaceApi.permanentlyDeleteResume(item.id)
+                          setSuccessMsg(`Permanently deleted "${item.title}".`)
+                          loadLibrary()
+                        } catch (err) {
+                          setErrorMsg(extractApiError(err))
+                        }
                       }}
                       className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white"
                     >

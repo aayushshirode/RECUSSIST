@@ -11,7 +11,11 @@ from sqlalchemy import inspect, text  # noqa: E402
 
 from app.core.config import get_settings  # noqa: E402
 from app.database.base import Base  # noqa: E402
-from app.database.init_db import seed_default_templates  # noqa: E402
+from app.database.init_db import (  # noqa: E402
+    ensure_oracle_migrations,
+    seed_default_templates,
+    seed_initial_admin,
+)
 from app.database.session import SessionLocal, engine  # noqa: E402
 import app.models  # noqa: F401, E402  # Register all ORM models on Base.metadata
 
@@ -56,12 +60,14 @@ def main() -> None:
                 conn.execute(text(stmt))
         print(f"Executed {len(statements)} Oracle DDL statements from database/02_schema.sql.")
     else:
+        ensure_oracle_migrations(engine)
         Base.metadata.create_all(bind=engine)
-        print("Oracle schema tables already exist; verified metadata.")
+        print("Oracle schema tables verified and non-destructive migrations applied.")
 
     with SessionLocal() as db:
         seed_default_templates(db)
-        print("Seeded 4 default resume templates into RESUME_TEMPLATES.")
+        seed_initial_admin(db)
+        print("Seeded 4 default resume templates and checked initial admin provisioning.")
 
     inspector = inspect(engine)
     final_tables = sorted(t.upper() for t in inspector.get_table_names())

@@ -6,9 +6,10 @@ import uuid
 from datetime import date, datetime, time
 
 from fastapi import status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.exceptions import RecussistException
+from app.core.text_utils import truncate_utf8_bytes
 from app.database.base import utc_now_naive
 from app.models.resume import Resume, ResumeSection, ResumeVersion
 from app.models.user import User
@@ -37,8 +38,16 @@ def list_library_resumes(
     include_deleted: bool = False,
 ) -> LibraryListResponse:
     """List owned resumes with search, category, date range, and recycle bin filtering."""
+    if date_from and date_to and date_from > date_to:
+        raise RecussistException(
+            "Start date cannot be later than end date.",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            error_code="INVALID_DATE_RANGE",
+        )
+
     all_user_resumes = (
         db.query(Resume)
+        .options(joinedload(Resume.template))
         .filter(Resume.owner_user_id == user.id)
         .order_by(Resume.updated_at.desc())
         .all()

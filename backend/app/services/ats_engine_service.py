@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.exceptions import RecussistException
+from app.core.text_utils import truncate_utf8_bytes
 from app.models.ats import AtsAnalysis, AtsCategoryScore, JobDescription
 from app.models.resume import ResumeVersion
 from app.models.user import User
@@ -255,13 +256,13 @@ def run_ats_analysis(
 
         jd_record = JobDescription(
             user_id=user.id,
-            job_title=(payload.job_title or "Target Role")[:200],
-            company_name=payload.company_name[:200] if payload.company_name else None,
+            job_title=truncate_utf8_bytes(payload.job_title or "Target Role", 200) or "Target Role",
+            company_name=truncate_utf8_bytes(payload.company_name, 200),
             description_text=payload.job_description_text,
             required_skills_json=json.dumps(req_skills),
             preferred_skills_json=json.dumps(pref_skills),
-            experience_requirement=jd_info["experience_requirement"],
-            education_requirement=jd_info["education_requirement"],
+            experience_requirement=truncate_utf8_bytes(jd_info["experience_requirement"], 150),
+            education_requirement=truncate_utf8_bytes(jd_info["education_requirement"], 200),
         )
         db.add(jd_record)
         db.flush()

@@ -179,6 +179,7 @@ def change_password(
         )
 
     user.password_hash = hash_password(payload.new_password)
+    user.must_change_password = False
     now = utc_now_naive()
     other_sessions = (
         db.query(UserSession)
@@ -201,6 +202,39 @@ def change_password(
         ip_address=ip_address,
     )
     db.commit()
+
+
+VALID_THEMES = {"midnight-black", "navy-blue", "emerald-green", "bright-white"}
+
+
+def update_theme_preference(
+    db: Session, *, user: User, theme: str, ip_address: str | None
+) -> User:
+    if theme not in VALID_THEMES:
+        raise RecussistException(
+            f"Unsupported theme '{theme}'.",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            error_code="INVALID_THEME",
+        )
+    if not user.profile:
+        raise RecussistException(
+            "User profile record missing.",
+            status_code=status.HTTP_404_NOT_FOUND,
+            error_code="PROFILE_NOT_FOUND",
+        )
+    user.profile.theme_preference = theme
+    log_activity(
+        db,
+        user_id=user.id,
+        action_type="THEME_UPDATED",
+        entity_type="USER_PROFILE",
+        entity_id=user.profile.id,
+        ip_address=ip_address,
+        metadata={"theme": theme},
+    )
+    db.commit()
+    db.refresh(user)
+    return user
 
 
 def toggle_two_factor(

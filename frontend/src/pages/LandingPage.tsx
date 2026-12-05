@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -7,25 +7,57 @@ import {
   FileSearch,
   FolderLock,
   Layers,
-  ShieldCheck,
   Sparkles,
+  Star,
 } from 'lucide-react'
+import { workspaceApi } from '../api/workspace'
 import { BrandLogo } from '../components/common/BrandLogo'
+import { GlobalFooter } from '../components/common/GlobalFooter'
+import { ThemeSwitcher } from '../components/common/ThemeSwitcher'
 import { useAuth } from '../context/AuthContext'
 
 export const LandingPage: React.FC = () => {
   const { isAuthenticated } = useAuth()
+  const [reviewsData, setReviewsData] = useState<{
+    average_rating: number
+    total_reviews: number
+    reviews: Array<{
+      id: number
+      reviewer_name: string
+      profession?: string | null
+      rating: number
+      review_text?: string | null
+      created_at: string
+    }>
+  } | null>(null)
+
+  useEffect(() => {
+    workspaceApi
+      .getPublicReviews()
+      .then(setReviewsData)
+      .catch(() => null)
+  }, [])
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+    <div
+      className="min-h-screen flex flex-col transition-colors duration-200"
+      style={{ backgroundColor: 'var(--bg-app)', color: 'var(--text-primary)' }}
+    >
+      <header
+        className="sticky top-0 z-30 border-b backdrop-blur"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <BrandLogo />
-          <nav className="flex items-center gap-3">
+          <nav className="flex items-center gap-2.5 sm:gap-3">
+            <ThemeSwitcher compact />
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-navy-800"
+                className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold theme-btn-primary"
               >
                 Open Dashboard <ArrowRight className="h-4 w-4" />
               </Link>
@@ -33,13 +65,17 @@ export const LandingPage: React.FC = () => {
               <>
                 <Link
                   to="/login"
-                  className="rounded-lg px-4 py-2 text-sm font-semibold text-navy-900 transition hover:bg-slate-100"
+                  className="rounded-xl border px-4 py-2 text-sm font-semibold transition hover:opacity-80"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                  }}
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-electric-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-700"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold theme-btn-primary"
                 >
                   Get Started <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -49,153 +85,291 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-slate-50 via-white to-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-24">
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-electric-100 bg-electric-50 px-3.5 py-1 text-xs font-semibold text-navy-700">
-              <Sparkles className="h-3.5 w-3.5 text-electric-500" />
-              AI-Powered Resume Intelligence & Career Document Platform
-            </div>
-            <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-navy-900 sm:text-5xl lg:text-6xl">
-              Build Smarter.{' '}
-              <span className="text-gradient-blue">Score Higher.</span>{' '}
-              Get Hired.
-            </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
-              RECUSSIST combines transparent deterministic ATS scoring, server-side AI writing
-              assistance, structured PDF & DOCX extraction, and versioned resume document
-              management in one secure platform.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-6 py-3.5 text-sm font-semibold text-white shadow-soft transition hover:bg-navy-800"
+      <main className="flex-1">
+        <section
+          className="border-b"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-20">
+            <div className="lg:col-span-7">
+              <div
+                className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent-text)',
+                }}
               >
-                Create Free Account <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-navy-900 transition hover:border-navy-700 hover:bg-slate-50"
+                <Sparkles className="h-3.5 w-3.5" />
+                AI-Powered Resume Intelligence &amp; Career Document Platform
+              </div>
+              <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+                Build Smarter.{' '}
+                <span className="text-gradient-blue">Score Higher.</span>{' '}
+                Get Hired.
+              </h1>
+              <p
+                className="mt-5 max-w-2xl text-lg leading-relaxed"
+                style={{ color: 'var(--text-secondary)' }}
               >
-                Sign In to Workspace
-              </Link>
+                RECUSSIST combines transparent deterministic ATS scoring, server-side AI writing
+                assistance, structured PDF &amp; DOCX extraction, and versioned resume document
+                management backed by Oracle Database 21c.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/register"
+                  className="inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold theme-btn-primary shadow-soft"
+                >
+                  Create Free Account <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-2 rounded-xl border px-6 py-3.5 text-sm font-semibold transition hover:opacity-80"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  Sign In to Workspace
+                </Link>
+              </div>
+              <div
+                className="mt-8 flex flex-wrap gap-6 text-xs font-medium"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
+                  Deterministic 100-pt ATS Rubric
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
+                  4 A4 Export Templates
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
+                  Full Version Diff &amp; Restore
+                </span>
+              </div>
             </div>
-            <div className="mt-8 flex flex-wrap gap-6 text-xs font-medium text-slate-600">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-electric-500" /> Deterministic 100-pt ATS Rubric
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-electric-500" /> 4 A4 Export Templates
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-electric-500" /> Full Version Diff & Restore
-              </span>
+
+            <div className="mt-12 lg:col-span-5 lg:mt-0">
+              <div className="rounded-2xl border p-6 shadow-card theme-surface">
+                <div
+                  className="flex items-center justify-between border-b pb-4"
+                  style={{ borderColor: 'var(--border-subtle)' }}
+                >
+                  <div>
+                    <p
+                      className="text-xs font-semibold uppercase tracking-wider"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      ATS Compatibility Rubric
+                    </p>
+                    <p className="mt-1 font-display text-xl font-bold">
+                      6-Category Deterministic Engine
+                    </p>
+                  </div>
+                  <div
+                    className="flex h-16 w-16 flex-col items-center justify-center rounded-2xl"
+                    style={{
+                      backgroundColor: 'var(--accent-primary)',
+                      color: 'var(--accent-contrast)',
+                    }}
+                  >
+                    <span className="text-xl font-extrabold leading-none">100</span>
+                    <span className="text-[10px] opacity-85">pts</span>
+                  </div>
+                </div>
+                <div className="mt-5 space-y-3.5">
+                  {[
+                    { label: 'Skills & Keyword Relevance', val: '30 pts max', pct: '90%' },
+                    { label: 'Job Description Alignment', val: '25 pts max', pct: '85%' },
+                    { label: 'Resume Structure & Sections', val: '15 pts max', pct: '92%' },
+                    { label: 'Experience & Project Impact', val: '15 pts max', pct: '82%' },
+                  ].map((item) => (
+                    <div key={item.label}>
+                      <div
+                        className="flex justify-between text-xs font-medium"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        <span>{item.label}</span>
+                        <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                          {item.val}
+                        </span>
+                      </div>
+                      <div
+                        className="mt-1.5 h-2 rounded-full"
+                        style={{ backgroundColor: 'var(--bg-surface-alt)' }}
+                      >
+                        <div
+                          className="h-2 rounded-full"
+                          style={{
+                            width: item.pct,
+                            backgroundColor: 'var(--accent-primary)',
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p
+                  className="mt-5 rounded-xl p-3 text-[11px] leading-relaxed"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-alt)',
+                    color: 'var(--text-muted)',
+                  }}
+                >
+                  Scores are calculated mathematically using configurable ATS rules; optional AI
+                  commentary redacts personal contact information before leaving the server.
+                </p>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div className="mt-12 lg:col-span-5 lg:mt-0">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="font-display text-3xl font-extrabold">
+              Engineered for Real Career Workflows
+            </h2>
+            <p
+              className="mx-auto mt-3 max-w-2xl text-sm"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              Every resume uploaded, analyzed, enhanced, or generated is versioned and protected
+              inside your personal Oracle-backed document vault.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                icon: FileSearch,
+                title: 'Structured Extraction',
+                desc: 'Upload PDF or DOCX files with magic-byte verification and review extracted sections cleanly.',
+              },
+              {
+                icon: BarChart3,
+                title: 'Explainable ATS Engine',
+                desc: 'Transparent 6-category scoring paired with Job Description keyword matching and AI feedback.',
+              },
+              {
+                icon: Layers,
+                title: 'Builder & 4 A4 Templates',
+                desc: 'Build from scratch or safely update an existing resume across four genuinely distinct layouts.',
+              },
+              {
+                icon: FolderLock,
+                title: 'Versioned Library',
+                desc: 'Track revisions, compare version differences side by side, restore earlier drafts, and export PDFs.',
+              },
+            ].map((feat) => (
+              <div
+                key={feat.title}
+                className="rounded-2xl border p-6 shadow-soft transition-transform duration-200 hover:-translate-y-0.5 theme-surface"
+              >
+                <div
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl"
+                  style={{
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-text)',
+                  }}
+                >
+                  <feat.icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 font-display text-base font-bold">{feat.title}</h3>
+                <p
+                  className="mt-2 text-sm leading-relaxed"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  {feat.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Verified Community Ratings (Real Oracle Feedback Only) */}
+        {reviewsData && reviewsData.total_reviews > 0 && (
+          <section
+            className="border-t py-14"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    ATS Compatibility Snapshot
-                  </p>
-                  <p className="mt-1 font-display text-xl font-bold text-navy-900">
-                    Software Engineer Resume v3
+                  <h2 className="font-display text-2xl font-extrabold">User Reviews &amp; Ratings</h2>
+                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                    Verified feedback submitted by RECUSSIST users
                   </p>
                 </div>
-                <div className="flex h-16 w-16 flex-col items-center justify-center rounded-2xl bg-navy-900 text-white">
-                  <span className="text-xl font-extrabold leading-none">88</span>
-                  <span className="text-[10px] text-electric-300">/100</span>
+                <div
+                  className="inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-alt)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
+                >
+                  <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+                  <span className="font-display text-xl font-extrabold">
+                    {reviewsData.average_rating.toFixed(1)}
+                  </span>
+                  <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    / 5 ({reviewsData.total_reviews} review{reviewsData.total_reviews === 1 ? '' : 's'})
+                  </span>
                 </div>
               </div>
-              <div className="mt-5 space-y-3.5">
-                {[
-                  { label: 'Skills & Keyword Relevance', val: '27 / 30', pct: '90%' },
-                  { label: 'Job Description Alignment', val: '22 / 25', pct: '88%' },
-                  { label: 'Resume Structure & Sections', val: '14 / 15', pct: '93%' },
-                  { label: 'Experience & Project Impact', val: '12 / 15', pct: '80%' },
-                ].map((item) => (
-                  <div key={item.label}>
-                    <div className="flex justify-between text-xs font-medium text-slate-700">
-                      <span>{item.label}</span>
-                      <span className="font-semibold text-navy-900">{item.val}</span>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-3">
+                {reviewsData.reviews.slice(0, 6).map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="rounded-2xl border p-5 theme-surface shadow-soft"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-bold">{rev.reviewer_name}</p>
+                        {rev.profession && (
+                          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                            {rev.profession}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-0.5">
+                        {Array.from({ length: 5 }, (_, i) => (
+                          <Star
+                            key={i}
+                            className={`h-3.5 w-3.5 ${
+                              i < rev.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
+                            }`}
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <div className="mt-1.5 h-2 rounded-full bg-slate-100">
-                      <div
-                        className="h-2 rounded-full bg-gradient-to-r from-navy-700 to-electric-500"
-                        style={{ width: item.pct }}
-                      />
-                    </div>
+                    {rev.review_text && (
+                      <p
+                        className="mt-3 text-sm leading-relaxed"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        &ldquo;{rev.review_text}&rdquo;
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
-              <p className="mt-5 rounded-lg bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500">
-                Scores are calculated transparently using RECUSSIST&apos;s deterministic ATS rules; AI
-                explanations are added when OpenRouter is configured.
-              </p>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        )}
+      </main>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="font-display text-3xl font-extrabold text-navy-900">
-            Engineered for Real Career Workflows
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600">
-            Every resume uploaded, analyzed, enhanced, or generated is versioned and protected inside
-            your personal Oracle-backed document vault.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: FileSearch,
-              title: 'Structured Extraction',
-              desc: 'Upload PDF or DOCX files with magic-byte verification and review extracted sections cleanly.',
-            },
-            {
-              icon: BarChart3,
-              title: 'Explainable ATS Engine',
-              desc: 'Transparent 6-category scoring paired with Job Description keyword matching and AI feedback.',
-            },
-            {
-              icon: Layers,
-              title: 'Builder & 4 A4 Templates',
-              desc: 'Build from scratch or safely update an existing resume across four genuinely distinct layouts.',
-            },
-            {
-              icon: FolderLock,
-              title: 'Versioned Library',
-              desc: 'Track revisions, compare version differences side by side, restore earlier drafts, and export PDFs.',
-            },
-          ].map((feat) => (
-            <div
-              key={feat.title}
-              className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-electric-300 hover:shadow-soft"
-            >
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-electric-50 text-electric-500">
-                <feat.icon className="h-5 w-5" />
-              </div>
-              <h3 className="mt-4 font-display text-base font-bold text-navy-900">{feat.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{feat.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <footer className="border-t border-slate-200 bg-navy-950 py-8 text-slate-300">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
-          <BrandLogo light compact />
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <ShieldCheck className="h-4 w-4 text-electric-400" />
-            <span>RECUSSIST — Build Smarter. Score Higher. Get Hired.</span>
-          </div>
-        </div>
-      </footer>
+      <GlobalFooter />
     </div>
   )
 }

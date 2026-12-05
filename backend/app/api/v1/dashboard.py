@@ -1,7 +1,7 @@
 """Dashboard analytics and recent activity endpoint (/api/v1/dashboard/*)."""
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.database.session import get_db
 from app.models.ats import AtsAnalysis
@@ -27,6 +27,7 @@ def get_dashboard_overview(
     """Return live dashboard counts, recent resumes, ATS reports, score trend, and activity."""
     active_resumes = (
         db.query(Resume)
+        .options(joinedload(Resume.template))
         .filter(Resume.owner_user_id == current_user.id, Resume.is_deleted == False)
         .order_by(Resume.updated_at.desc())
         .all()
@@ -34,6 +35,7 @@ def get_dashboard_overview(
 
     analyses = (
         db.query(AtsAnalysis)
+        .options(joinedload(AtsAnalysis.job_description))
         .filter(AtsAnalysis.user_id == current_user.id)
         .order_by(AtsAnalysis.created_at.desc())
         .all()

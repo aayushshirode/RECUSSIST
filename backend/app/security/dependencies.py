@@ -1,8 +1,8 @@
-"""FastAPI authentication dependencies verifying JWT access tokens and active Oracle sessions."""
+"""FastAPI authentication and role-based access control dependencies."""
 
 from fastapi import Depends, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.exceptions import RecussistException
 from app.database.base import utc_now_naive
@@ -63,14 +63,22 @@ def get_current_session_and_user(
 
     user = (
         db.query(User)
-        .filter(User.id == user_id, User.is_active == True, User.deleted_at.is_(None))
+        .options(joinedload(User.profile))
+        .filter(User.id == user_id, User.deleted_at.is_(None))
         .first()
     )
     if not user:
         raise RecussistException(
-            "User account is inactive or no longer exists.",
+            "User account no longer exists.",
             status_code=status.HTTP_401_UNAUTHORIZED,
             error_code="ACCOUNT_INACTIVE",
+        )
+    if user.suspended_at is not None or not user.is_active:
+        reason = f" Reason: {user.suspended_reason}" if user.suspended_reason else ""
+        raise RecussistException(
+            f"This account has been suspended or deactivated.{reason}",
+            status_code=status.HTTP_403_FORBIDDEN,
+            error_code="ACCOUNT_SUSPENDED",
         )
 
     return user, session_row
@@ -81,3 +89,22 @@ def get_current_user(
 ) -> User:
     """Return authenticated User model."""
     return auth[0]
+
+
+def require_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """Enforce backend Role-Based Access Control for Administrator endpoints."""
+    if current_user.role != "ADMIN":
+        raise RecussistException(
+            "Administrator privileges are required to access this resource.",
+            status_code=status.HTTP_403_FORBIDDEN,
+            error_code="ADMIN_REQUIRED",
+        )
+    if current_user.must_change_password:
+        raise RecussistException(
+            "You must change your initial administrator password before accessing admin tools.",
+            status_code=status.HTTP_403_FORBIDDEN,
+            error_code="PASSWORD_CHANGE_REQUIRED",
+        )
+    return current_user

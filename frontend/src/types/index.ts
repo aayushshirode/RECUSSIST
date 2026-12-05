@@ -10,6 +10,7 @@ export interface UserProfile {
   portfolio_url?: string | null
   location?: string | null
   avatar_url?: string | null
+  theme_preference?: 'midnight-black' | 'navy-blue' | 'emerald-green' | 'bright-white'
 }
 
 export interface User {
@@ -17,8 +18,11 @@ export interface User {
   full_name: string
   email: string
   mobile_number: string
+  role: 'USER' | 'ADMIN'
   is_mobile_verified: boolean
   two_factor_enabled: boolean
+  must_change_password: boolean
+  suspended_at?: string | null
   last_login_at?: string | null
   created_at: string
   profile?: UserProfile | null

@@ -299,4 +299,118 @@ export const workspaceApi = {
     const { data } = await apiClient.delete(`/library/resumes/${resumeId}/permanent`)
     return data
   },
+
+  changeInitialPassword: async (payload: {
+    current_password: string
+    new_password: string
+    confirm_password: string
+  }): Promise<User> => {
+    const { data } = await apiClient.post<User>('/auth/change-initial-password', payload)
+    return data
+  },
+
+  getSiteConfig: async () => {
+    const { data } = await apiClient.get('/support/site-config')
+    return data
+  },
+
+  getPublicReviews: async () => {
+    const { data } = await apiClient.get('/support/public-reviews')
+    return data
+  },
+
+  submitSupportTicket: async (subject: string, message: string) => {
+    const { data } = await apiClient.post('/support/tickets', { subject, message })
+    return data
+  },
+
+  getMyTickets: async () => {
+    const { data } = await apiClient.get('/support/tickets')
+    return data
+  },
+
+  submitReview: async (rating: number, review_text?: string) => {
+    const { data } = await apiClient.post('/support/reviews', { rating, review_text })
+    return data
+  },
+
+  getMyReviews: async () => {
+    const { data } = await apiClient.get('/support/reviews/me')
+    return data
+  },
+
+  updateMyReview: async (id: number, rating: number, review_text?: string) => {
+    const { data } = await apiClient.put(`/support/reviews/${id}`, { rating, review_text })
+    return data
+  },
+
+  deleteMyReview: async (id: number) => {
+    const { data } = await apiClient.delete(`/support/reviews/${id}`)
+    return data
+  },
+
+  // Admin Console endpoints (protected server-side by RBAC)
+  adminGetOverview: async () => {
+    const { data } = await apiClient.get('/admin/overview')
+    return data
+  },
+
+  adminListUsers: async (search?: string, statusFilter?: string) => {
+    const q = new URLSearchParams()
+    if (search) q.set('search', search)
+    if (statusFilter) q.set('status_filter', statusFilter)
+    const { data } = await apiClient.get(`/admin/users?${q.toString()}`)
+    return data
+  },
+
+  adminEditUser: async (
+    userId: number,
+    payload: {
+      full_name: string
+      occupation: string
+      profession: string
+      specialization: string
+    }
+  ) => {
+    const { data } = await apiClient.patch(`/admin/users/${userId}`, payload)
+    return data
+  },
+
+  adminSuspendUser: async (userId: number, reason: string) => {
+    const { data } = await apiClient.post(`/admin/users/${userId}/suspend`, { reason })
+    return data
+  },
+
+  adminReactivateUser: async (userId: number) => {
+    const { data } = await apiClient.post(`/admin/users/${userId}/reactivate`)
+    return data
+  },
+
+  adminDeleteUser: async (userId: number) => {
+    const { data } = await apiClient.delete(`/admin/users/${userId}`)
+    return data
+  },
+
+  adminListTickets: async () => {
+    const { data } = await apiClient.get('/admin/support-tickets')
+    return data
+  },
+
+  adminUpdateTicket: async (ticketId: number, status: string, admin_notes?: string) => {
+    const { data } = await apiClient.patch(`/admin/support-tickets/${ticketId}`, {
+      status,
+      admin_notes,
+    })
+    return data
+  },
+
+  adminListReviews: async () => {
+    const { data } = await apiClient.get('/admin/reviews')
+    return data
+  },
+
+  adminModerateReview: async (feedbackId: number, is_approved: boolean) => {
+    const { data } = await apiClient.patch(`/admin/reviews/${feedbackId}`, { is_approved })
+    return data
+  },
 }

@@ -8,7 +8,6 @@ import {
   FilePlus2,
   FileText,
   FolderOpen,
-  Loader2,
   TrendingUp,
   Upload,
 } from 'lucide-react'
@@ -34,9 +33,17 @@ export const DashboardPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24 text-slate-600">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-electric-500" />
-        Loading your workspace...
+      <div className="space-y-6 animate-pulse">
+        <div className="h-36 rounded-2xl bg-slate-200/70" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((k) => (
+            <div key={k} className="h-28 rounded-2xl bg-slate-200/70" />
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7 h-64 rounded-2xl bg-slate-200/70" />
+          <div className="lg:col-span-5 h-64 rounded-2xl bg-slate-200/70" />
+        </div>
       </div>
     )
   }

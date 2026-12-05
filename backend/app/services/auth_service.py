@@ -5,10 +5,11 @@ from datetime import timedelta
 
 from fastapi import status
 from sqlalchemy import or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import get_settings
 from app.core.exceptions import RecussistException
+from app.core.text_utils import truncate_utf8_bytes
 from app.database.base import utc_now_naive
 from app.models.user import OtpVerification, User, UserProfile, UserSession
 from app.schemas.auth import (
@@ -61,14 +62,18 @@ def serialize_user(user: User) -> UserOut:
             portfolio_url=user.profile.portfolio_url,
             location=user.profile.location,
             avatar_url=avatar_url,
+            theme_preference=user.profile.theme_preference or "bright-white",
         )
     return UserOut(
         id=user.id,
         full_name=user.full_name,
         email=user.email,
         mobile_number=user.mobile_number,
+        role=user.role or "USER",
         is_mobile_verified=user.is_mobile_verified,
         two_factor_enabled=user.two_factor_enabled,
+        must_change_password=bool(user.must_change_password),
+        suspended_at=user.suspended_at,
         last_login_at=user.last_login_at,
         created_at=user.created_at,
         profile=profile_out,
@@ -92,14 +97,19 @@ def _issue_session_tokens(
         user_id=user.id,
         token_jti=jti,
         refresh_token_hash=hash_token(refresh_token),
-        ip_address=ip_address[:64] if ip_address else None,
-        user_agent=user_agent[:500] if user_agent else None,
+        ip_address=truncate_utf8_bytes(ip_address, 64),
+        user_agent=truncate_utf8_bytes(user_agent, 500),
         expires_at=now + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
     )
     db.add(session_row)
     user.last_login_at = now
     db.commit()
-    db.refresh(user)
+    user_loaded = (
+        db.query(User)
+        .options(joinedload(User.profile))
+        .filter(User.id == user.id)
+        .first()
+    )
 
     return AuthTokensResponse(
         requires_2fa=False,
@@ -107,7 +117,7 @@ def _issue_session_tokens(
         refresh_token=refresh_token,
         token_type="bearer",
         expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        user=serialize_user(user),
+        user=serialize_user(user_loaded or user),
     )
 
 
@@ -303,11 +313,12 @@ def login_user(
             error_code="INVALID_CREDENTIALS",
         )
 
-    if not user.is_active:
+    if user.suspended_at is not None or not user.is_active:
+        reason = f" Reason: {user.suspended_reason}" if user.suspended_reason else ""
         raise RecussistException(
-            "This account is deactivated.",
+            f"This account is suspended or deactivated.{reason}",
             status_code=status.HTTP_403_FORBIDDEN,
-            error_code="ACCOUNT_DISABLED",
+            error_code="ACCOUNT_SUSPENDED",
         )
 
     if user.locked_until and user.locked_until > now:
@@ -381,7 +392,16 @@ def verify_login_two_factor(
         otp_code=payload.otp_code,
         expected_purpose="LOGIN_2FA",
     )
-    user = db.query(User).filter(User.id == otp_row.user_id, User.is_active == True).first()
+    user = (
+        db.query(User)
+        .filter(
+            User.id == otp_row.user_id,
+            User.is_active == True,
+            User.suspended_at.is_(None),
+            User.deleted_at.is_(None),
+        )
+        .first()
+    )
     if not user:
         raise RecussistException(
             "User account not found.",
@@ -445,7 +465,13 @@ def refresh_access_session(
 
     user = (
         db.query(User)
-        .filter(User.id == user_id, User.is_active == True, User.deleted_at.is_(None))
+        .options(joinedload(User.profile))
+        .filter(
+            User.id == user_id,
+            User.is_active == True,
+            User.suspended_at.is_(None),
+            User.deleted_at.is_(None),
+        )
         .first()
     )
     if not user:

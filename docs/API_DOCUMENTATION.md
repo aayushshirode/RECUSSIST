@@ -17,10 +17,26 @@ Interactive OpenAPI/Swagger docs are served automatically by FastAPI at `/api/do
 - `POST /api/v1/auth/logout` / `POST /api/v1/auth/logout-all` — Revokes active session(s).
 - `POST /api/v1/auth/password-reset/request` | `/verify` | `/confirm` — Verified mobile OTP password reset.
 - `GET /api/v1/auth/me` — Returns current authenticated user & profile.
+- `POST /api/v1/auth/change-initial-password` — Required initial password rotation for newly provisioned administrator accounts.
 
-## Users, Dashboard & Settings
+## Users, Theme, Dashboard & Settings
 - `GET /api/v1/dashboard/overview` — Live counts, score progression, recent resumes, reports, and activity log.
 - `GET/PUT /api/v1/users/profile` — Read or update personal/professional profile fields.
+- `PUT /api/v1/users/theme` — Persist active UI theme (`midnight-black`, `navy-blue`, `emerald-green`, `bright-white`) in Oracle.
+
+## Support, Feedback & Public Ratings (`/api/v1/support/*`)
+- `GET /api/v1/support/site-config` — Public centralized footer & contact details.
+- `GET /api/v1/support/public-reviews` — Public approved star ratings, average rating, and non-private review items.
+- `POST /api/v1/support/tickets` | `GET /api/v1/support/tickets` — Submit and view user support inquiries.
+- `POST /api/v1/support/reviews` | `GET /api/v1/support/reviews/me` | `PUT/DELETE /api/v1/support/reviews/{feedback_id}` — Submit and manage own ratings/reviews.
+
+## Administrator Console (`/api/v1/admin/*` — Strict RBAC, Metadata Only)
+- `GET /api/v1/admin/overview` — Aggregate user, resume count, ticket, and rating statistics.
+- `GET /api/v1/admin/users` | `PATCH /api/v1/admin/users/{user_id}` — List and edit non-private customer account metadata (no resume contents or secrets).
+- `POST /api/v1/admin/users/{user_id}/suspend` | `/reactivate` — Suspend or reactivate customer accounts.
+- `DELETE /api/v1/admin/users/{user_id}` — Controlled customer account removal.
+- `GET/PATCH /api/v1/admin/support-tickets` — Review and update support ticket status/notes.
+- `GET/PATCH /api/v1/admin/reviews` — Review and moderate public feedback approval.
 - `POST /api/v1/users/avatar` | `GET /api/v1/users/avatar/{user_id}` — Owner-restricted avatar upload & retrieval.
 - `GET /api/v1/settings` — Security flags, active sessions, AI & SMS mode.
 - `POST /api/v1/settings/change-password` — Verifies current password and revokes other sessions.

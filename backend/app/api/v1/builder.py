@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
+from app.core.text_utils import safe_content_disposition
 from app.database.session import get_db
 from app.models.user import User
 from app.schemas.builder import (
@@ -74,5 +75,5 @@ def render_preview_pdf(
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'inline; filename="{safe_name}.pdf"'},
+        headers={"Content-Disposition": safe_content_disposition("inline", f"{safe_name}.pdf")},
     )

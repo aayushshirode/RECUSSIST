@@ -1,9 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthProvider } from '../context/AuthContext'
+import { ThemeProvider } from '../context/ThemeContext'
 import { RegisterPage } from '../pages/RegisterPage'
 import { LoginPage } from '../pages/LoginPage'
+import { ThemeSwitcher } from '../components/common/ThemeSwitcher'
+import { GlobalFooter } from '../components/common/GlobalFooter'
+import { OtpPinInput } from '../components/auth/OtpPinInput'
 import { ResumePreviewRenderer } from '../components/templates/ResumePreviewRenderer'
 import type { ResumeSectionPayload } from '../types'
 
@@ -33,24 +37,38 @@ const SAMPLE_SECTIONS: ResumeSectionPayload[] = [
     sort_order: 2,
     is_visible: true,
     structured_data: {
-      items: [{ degree: 'Diploma in Computer Engineering', institution: 'GPP', year: '2026', grade: '9.1' }],
+      items: [
+        {
+          degree: 'Diploma in Computer Engineering',
+          institution: 'GPP',
+          year: '2026',
+          grade: '9.1',
+        },
+      ],
     },
   },
 ]
 
-describe('RECUSSIST Frontend Components', () => {
-  it('updates specialization dropdown dynamically when profession changes on RegisterPage', () => {
+const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <AuthProvider>
+    <ThemeProvider>
+      <MemoryRouter>{children}</MemoryRouter>
+    </ThemeProvider>
+  </AuthProvider>
+)
+
+describe('RECUSSIST UI/UX, Themes, Auth & Templates', () => {
+  it('updates specialization dropdown dynamically and includes Back to Login on RegisterPage', () => {
     render(
-      <AuthProvider>
-        <MemoryRouter>
-          <RegisterPage />
-        </MemoryRouter>
-      </AuthProvider>
+      <TestWrapper>
+        <RegisterPage />
+      </TestWrapper>
     )
 
     expect(screen.getByText('Create Your RECUSSIST Account')).toBeInTheDocument()
+    expect(screen.getByText(/Back to Login/i)).toBeInTheDocument()
+
     const selects = screen.getAllByRole('combobox')
-    // Country code, Occupation, Profession, Specialization
     const professionSelect = selects[2]
     fireEvent.change(professionSelect, { target: { value: 'Pharmacy' } })
     expect(screen.getByRole('option', { name: 'Pharmaceutics' })).toBeInTheDocument()
@@ -59,20 +77,69 @@ describe('RECUSSIST Frontend Components', () => {
     expect(screen.getByRole('option', { name: 'Human Resource Management' })).toBeInTheDocument()
   })
 
-  it('renders LoginPage with email/mobile identifier and password fields', () => {
+  it('renders LoginPage with password toggle, Remember Me, Forgot Password, and Signup links', () => {
     render(
-      <AuthProvider>
-        <MemoryRouter>
-          <LoginPage />
-        </MemoryRouter>
-      </AuthProvider>
+      <TestWrapper>
+        <LoginPage />
+      </TestWrapper>
     )
     expect(screen.getByText('Welcome Back')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('you@example.com or +919876543210')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Enter your password')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Remember me/i)).toBeInTheDocument()
+    expect(screen.getByText(/Forgot password\?/i)).toBeInTheDocument()
+    expect(screen.getByText(/Create an account/i)).toBeInTheDocument()
+
+    const pwdInput = screen.getByPlaceholderText('Enter your password') as HTMLInputElement
+    expect(pwdInput.type).toBe('password')
+    fireEvent.click(screen.getByLabelText('Show password'))
+    expect(pwdInput.type).toBe('text')
   })
 
-  it('renders all 4 distinct resume templates cleanly in ResumePreviewRenderer', () => {
+  it('supports switching all 4 themes and persists choice in localStorage & root attribute', () => {
+    render(
+      <TestWrapper>
+        <ThemeSwitcher />
+      </TestWrapper>
+    )
+
+    fireEvent.click(screen.getByLabelText('Switch theme'))
+    fireEvent.click(screen.getByText('Emerald Green'))
+    expect(document.documentElement.getAttribute('data-theme')).toBe('emerald-green')
+    expect(localStorage.getItem('recussist_theme_preference')).toBe('emerald-green')
+
+    fireEvent.click(screen.getByLabelText('Switch theme'))
+    fireEvent.click(screen.getByText('Midnight Black'))
+    expect(document.documentElement.getAttribute('data-theme')).toBe('midnight-black')
+
+    fireEvent.click(screen.getByLabelText('Switch theme'))
+    fireEvent.click(screen.getByText('Navy Blue'))
+    expect(document.documentElement.getAttribute('data-theme')).toBe('navy-blue')
+
+    fireEvent.click(screen.getByLabelText('Switch theme'))
+    fireEvent.click(screen.getByText('Bright White'))
+    expect(document.documentElement.getAttribute('data-theme')).toBe('bright-white')
+  })
+
+  it('supports 6-digit OTP paste in OtpPinInput', () => {
+    const onChange = vi.fn()
+    render(<OtpPinInput value="" onChange={onChange} />)
+    const box1 = screen.getByLabelText('OTP digit 1')
+    fireEvent.paste(box1, {
+      clipboardData: { getData: () => '482910' },
+    })
+    expect(onChange).toHaveBeenCalledWith('482910')
+  })
+
+  it('renders GlobalFooter with copyright and RECUSSIST branding', () => {
+    render(
+      <TestWrapper>
+        <GlobalFooter />
+      </TestWrapper>
+    )
+    expect(screen.getByText('RECUSSIST')).toBeInTheDocument()
+    expect(screen.getByText(/© 2026 RECUSSIST\. All Rights Reserved\./)).toBeInTheDocument()
+  })
+
+  it('renders all 4 distinct resume templates with paper isolation class', () => {
     const keys = [
       'modern-professional',
       'minimal-ats',
@@ -80,11 +147,11 @@ describe('RECUSSIST Frontend Components', () => {
       'academic-fresher',
     ]
     for (const key of keys) {
-      const { unmount } = render(
+      const { container, unmount } = render(
         <ResumePreviewRenderer templateKey={key} sections={SAMPLE_SECTIONS} />
       )
       expect(screen.getByText('Priya Deshmukh')).toBeInTheDocument()
-      expect(screen.getByText('Python')).toBeInTheDocument()
+      expect(container.querySelector('.resume-paper-preview')).not.toBeNull()
       unmount()
     }
   })

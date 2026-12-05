@@ -1,7 +1,7 @@
 """ATS Analysis & Job Description Matcher REST endpoints (/api/v1/ats/*)."""
 
 from fastapi import APIRouter, Depends, Query, Request, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.exceptions import RecussistException
 from app.database.session import get_db
@@ -41,7 +41,14 @@ def list_analysis_reports(
     db: Session = Depends(get_db),
 ) -> list[AtsAnalysisOut]:
     """List saved ATS analysis reports owned by the authenticated user."""
-    query = db.query(AtsAnalysis).filter(AtsAnalysis.user_id == current_user.id)
+    query = (
+        db.query(AtsAnalysis)
+        .options(
+            joinedload(AtsAnalysis.categories),
+            joinedload(AtsAnalysis.job_description),
+        )
+        .filter(AtsAnalysis.user_id == current_user.id)
+    )
     if resume_id is not None:
         query = query.filter(AtsAnalysis.resume_id == resume_id)
     rows = query.order_by(AtsAnalysis.created_at.desc()).all()
@@ -73,6 +80,10 @@ def get_analysis_report(
     """Retrieve a specific owned ATS analysis report."""
     row = (
         db.query(AtsAnalysis)
+        .options(
+            joinedload(AtsAnalysis.categories),
+            joinedload(AtsAnalysis.job_description),
+        )
         .filter(AtsAnalysis.id == analysis_id, AtsAnalysis.user_id == current_user.id)
         .first()
     )
@@ -100,6 +111,10 @@ def delete_analysis_report(
 ) -> ApiMessageResponse:
     row = (
         db.query(AtsAnalysis)
+        .options(
+            joinedload(AtsAnalysis.categories),
+            joinedload(AtsAnalysis.job_description),
+        )
         .filter(AtsAnalysis.id == analysis_id, AtsAnalysis.user_id == current_user.id)
         .first()
     )

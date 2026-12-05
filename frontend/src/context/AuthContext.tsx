@@ -1,13 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { authApi } from '../api/auth'
-import { tokenStorage } from '../api/client'
+import { registerUnauthorizedHandler, tokenStorage } from '../api/client'
 import type { AuthTokensResponse, User } from '../types'
 
 interface AuthContextValue {
   user: User | null
   isLoading: boolean
   isAuthenticated: boolean
-  applyAuthResponse: (resp: AuthTokensResponse) => void
+  applyAuthResponse: (resp: AuthTokensResponse, rememberMe?: boolean) => void
   refreshUser: () => Promise<void>
   logout: () => Promise<void>
 }
@@ -37,17 +37,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [])
 
   useEffect(() => {
+    registerUnauthorizedHandler(() => {
+      setUser(null)
+    })
     refreshUser()
   }, [refreshUser])
 
-  const applyAuthResponse = useCallback((resp: AuthTokensResponse) => {
-    if (resp.access_token && resp.refresh_token) {
-      tokenStorage.setTokens(resp.access_token, resp.refresh_token)
-    }
-    if (resp.user) {
-      setUser(resp.user)
-    }
-  }, [])
+  const applyAuthResponse = useCallback(
+    (resp: AuthTokensResponse, rememberMe?: boolean) => {
+      if (resp.access_token && resp.refresh_token) {
+        tokenStorage.setTokens(resp.access_token, resp.refresh_token, rememberMe)
+      }
+      if (resp.user) {
+        setUser(resp.user)
+      }
+    },
+    []
+  )
 
   const logout = useCallback(async () => {
     try {
@@ -55,7 +61,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await authApi.logout()
       }
     } catch {
-      // Clear local session regardless of server revocation network response
+      // Clear local storage tokens even if server call fails
     } finally {
       tokenStorage.clear()
       setUser(null)

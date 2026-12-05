@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import RecussistException
+from app.core.text_utils import safe_content_disposition
 from app.database.session import get_db
 from app.models.resume import ResumeVersion
 from app.models.user import User
@@ -118,5 +119,5 @@ def download_resume_file(
     return FileResponse(
         path=str(file_path),
         media_type=media_type,
-        headers={"Content-Disposition": f'{disposition}; filename="{safe_dl_name}"'},
+        headers={"Content-Disposition": safe_content_disposition(disposition, safe_dl_name)},
     )

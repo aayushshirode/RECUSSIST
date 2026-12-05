@@ -8,6 +8,7 @@ from fastapi import status
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import RecussistException
+from app.core.text_utils import truncate_utf8_bytes
 from app.models.resume import Resume, ResumeSection, ResumeTemplate, ResumeVersion
 from app.models.user import User
 from app.schemas.builder import (
@@ -98,8 +99,8 @@ def create_resume_from_builder(
     target_path = resolve_safe_storage_path(relative_path)
     write_bytes_atomically(target_path, pdf_bytes)
 
-    clean_title = " ".join(payload.title.strip().split())[:200]
-    original_filename = f"{clean_title.replace(' ', '_')}.pdf"[:255]
+    clean_title = truncate_utf8_bytes(" ".join(payload.title.strip().split()), 200) or "Resume"
+    original_filename = truncate_utf8_bytes(f"{clean_title.replace(' ', '_')}.pdf", 255) or "resume.pdf"
     plain_text = _flatten_sections_to_text(payload.sections)
 
     try:

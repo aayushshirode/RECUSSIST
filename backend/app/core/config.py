@@ -27,7 +27,17 @@ class Settings(BaseSettings):
     APP_ENV: Literal["development", "production", "test"] = "development"
     APP_NAME: str = "RECUSSIST"
     API_V1_PREFIX: str = "/api/v1"
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174"
+
+    # Centralized Configurable Support & Contact Details (never fabricated in code)
+    SUPPORT_OWNER_NAME: str = ""
+    SUPPORT_CONTACT_EMAIL: str = ""
+    SUPPORT_CONTACT_PHONE: str = ""
+
+    # Initial Administrator Seed (configured via environment only)
+    INITIAL_ADMIN_EMAIL: str = ""
+    INITIAL_ADMIN_PASSWORD: str = ""
+    INITIAL_ADMIN_NAME: str = "RECUSSIST Administrator"
 
     # Oracle Database 21c (Mandatory)
     ORACLE_HOST: str = "localhost"

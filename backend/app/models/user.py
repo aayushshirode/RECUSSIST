@@ -29,6 +29,10 @@ class User(Base):
     is_mobile_verified: Mapped[bool] = mapped_column(OracleBoolean, default=False, nullable=False)
     is_active: Mapped[bool] = mapped_column(OracleBoolean, default=True, nullable=False)
     two_factor_enabled: Mapped[bool] = mapped_column(OracleBoolean, default=False, nullable=False)
+    role: Mapped[str] = mapped_column(String(20), default="USER", nullable=False)
+    must_change_password: Mapped[bool] = mapped_column(OracleBoolean, default=False, nullable=False)
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    suspended_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
     failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     locked_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -64,6 +68,7 @@ class UserProfile(Base):
     portfolio_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     location: Mapped[str | None] = mapped_column(String(150), nullable=True)
     avatar_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    theme_preference: Mapped[str] = mapped_column(String(32), default="bright-white", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now_naive, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=utc_now_naive, onupdate=utc_now_naive, nullable=False

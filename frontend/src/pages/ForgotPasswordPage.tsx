@@ -1,9 +1,19 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+} from 'lucide-react'
 import { authApi } from '../api/auth'
 import { extractApiError } from '../api/client'
+import { OtpPinInput } from '../components/auth/OtpPinInput'
 import { BrandLogo } from '../components/common/BrandLogo'
+import { GlobalFooter } from '../components/common/GlobalFooter'
+import { ThemeSwitcher } from '../components/common/ThemeSwitcher'
 import type { OtpChallenge } from '../types'
 
 export const ForgotPasswordPage: React.FC = () => {
@@ -15,6 +25,8 @@ export const ForgotPasswordPage: React.FC = () => {
   const [resetToken, setResetToken] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showNew, setShowNew] = useState(false)
+  const [showConf, setShowConf] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [doneMsg, setDoneMsg] = useState('')
   const [loading, setLoading] = useState(false)
@@ -36,7 +48,7 @@ export const ForgotPasswordPage: React.FC = () => {
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!challenge) return
+    if (!challenge || otp.length !== 6) return
     setErrorMsg('')
     setLoading(true)
     try {
@@ -60,8 +72,8 @@ export const ForgotPasswordPage: React.FC = () => {
     setLoading(true)
     try {
       await authApi.confirmPasswordReset(resetToken, newPassword, confirmPassword)
-      setDoneMsg('Password reset complete. Redirecting to login...')
-      setTimeout(() => navigate('/login'), 1500)
+      setDoneMsg('Password reset complete. Redirecting to sign in...')
+      setTimeout(() => navigate('/login'), 1400)
     } catch (err) {
       setErrorMsg(extractApiError(err))
     } finally {
@@ -70,29 +82,47 @@ export const ForgotPasswordPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-md">
-        <div className="flex justify-center">
+    <div
+      className="min-h-screen flex flex-col transition-colors duration-200"
+      style={{ backgroundColor: 'var(--bg-app)', color: 'var(--text-primary)' }}
+    >
+      <header
+        className="border-b px-4 py-3.5 sm:px-6 lg:px-8"
+        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+      >
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <Link to="/">
             <BrandLogo />
           </Link>
+          <div className="flex items-center gap-3">
+            <ThemeSwitcher compact />
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold"
+              style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Login
+            </Link>
+          </div>
         </div>
+      </header>
 
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-7 shadow-card">
-          <h1 className="font-display text-2xl font-bold text-navy-900">Reset Password</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Recover your account securely via verified mobile OTP.
+      <main className="flex-1 flex items-center justify-center px-4 py-10 sm:px-6">
+        <div className="w-full max-w-md rounded-2xl border p-6 sm:p-8 shadow-card theme-surface animate-page-enter">
+          <h1 className="font-display text-2xl font-extrabold">Reset Password</h1>
+          <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
+            Recover access securely using verified mobile OTP.
           </p>
 
           {errorMsg && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {doneMsg && (
-            <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-700">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{doneMsg}</span>
             </div>
@@ -101,7 +131,7 @@ export const ForgotPasswordPage: React.FC = () => {
           {step === 1 && (
             <form onSubmit={handleRequestOtp} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
                   Registered Email or Mobile Number
                 </label>
                 <input
@@ -109,13 +139,13 @@ export const ForgotPasswordPage: React.FC = () => {
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="you@example.com or +919876543210"
                   required
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-electric-500 focus:outline-none"
+                  className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 py-3 text-sm font-semibold text-white hover:bg-navy-800 disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold theme-btn-primary disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Send Verification OTP'}
               </button>
@@ -123,10 +153,10 @@ export const ForgotPasswordPage: React.FC = () => {
           )}
 
           {step === 2 && challenge && (
-            <form onSubmit={handleVerifyOtp} className="mt-5 space-y-4">
-              <p className="text-sm text-slate-600">
+            <form onSubmit={handleVerifyOtp} className="mt-5 space-y-5">
+              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
                 Enter the 6-digit OTP sent to{' '}
-                <span className="font-semibold text-navy-900">{challenge.masked_mobile}</span>.
+                <span className="font-semibold">{challenge.masked_mobile}</span>.
               </p>
               {challenge.delivery_mode === 'development' && challenge.dev_otp && (
                 <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
@@ -134,17 +164,24 @@ export const ForgotPasswordPage: React.FC = () => {
                   <p className="mt-1 font-mono text-sm font-bold">OTP: {challenge.dev_otp}</p>
                 </div>
               )}
-              <input
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="000000"
-                maxLength={6}
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center font-mono text-2xl font-bold tracking-[0.5em]"
-              />
+              <OtpPinInput value={otp} onChange={setOtp} disabled={loading} />
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep(1)
+                    setErrorMsg('')
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" /> Previous Step
+                </button>
+              </div>
               <button
                 type="submit"
                 disabled={loading || otp.length !== 6}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 py-3 text-sm font-semibold text-white hover:bg-navy-800 disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold theme-btn-primary disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Verify OTP'}
               </button>
@@ -154,47 +191,60 @@ export const ForgotPasswordPage: React.FC = () => {
           {step === 3 && (
             <form onSubmit={handleResetConfirm} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">New Password</label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  required
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
-                />
+                <label className="block text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  New Password
+                </label>
+                <div className="relative mt-1.5">
+                  <input
+                    type={showNew ? 'text' : 'password'}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    required
+                    className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNew((v) => !v)}
+                    className="absolute right-3 top-3 text-slate-400"
+                  >
+                    {showNew ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                  </button>
+                </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
                   Confirm New Password
                 </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
-                />
+                <div className="relative mt-1.5">
+                  <input
+                    type={showConf ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConf((v) => !v)}
+                    className="absolute right-3 top-3 text-slate-400"
+                  >
+                    {showConf ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                  </button>
+                </div>
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-electric-500 py-3 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold theme-btn-primary disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Update Password'}
               </button>
             </form>
           )}
-
-          <div className="mt-5 text-center">
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-navy-900"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to Sign In
-            </Link>
-          </div>
         </div>
-      </div>
+      </main>
+
+      <GlobalFooter />
     </div>
   )
 }

@@ -8,6 +8,7 @@ from app.models.user import User, UserSession
 from app.schemas.auth import (
     ApiMessageResponse,
     AuthTokensResponse,
+    ForceChangePasswordPayload,
     LoginPayload,
     LoginTwoFactorPayload,
     OCCUPATION_OPTIONS,
@@ -211,3 +212,30 @@ def password_reset_confirm(
 def get_me(current_user: User = Depends(get_current_user)) -> UserOut:
     """Return authenticated user and profile metadata."""
     return auth_service.serialize_user(current_user)
+
+
+@router.post("/change-initial-password", response_model=UserOut)
+def change_initial_password(
+    request: Request,
+    payload: ForceChangePasswordPayload,
+    auth: tuple[User, UserSession] = Depends(get_current_session_and_user),
+    db: Session = Depends(get_db),
+) -> UserOut:
+    """Mandatory password change after initial admin provisioning login."""
+    from app.services import user_service
+    from app.schemas.resume import ChangePasswordPayload
+
+    user, session_row = auth
+    user_service.change_password(
+        db,
+        user=user,
+        current_session=session_row,
+        payload=ChangePasswordPayload(
+            current_password=payload.current_password,
+            new_password=payload.new_password,
+            confirm_password=payload.confirm_password,
+        ),
+        ip_address=_client_ip(request),
+    )
+    db.refresh(user)
+    return auth_service.serialize_user(user)

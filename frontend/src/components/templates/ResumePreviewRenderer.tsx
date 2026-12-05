@@ -142,7 +142,7 @@ export const ResumePreviewRenderer: React.FC<Props> = ({ templateKey, sections }
     const mainSecs = bodySections.filter((s) => !sidebarTypes.has(s.section_type))
 
     return (
-      <div className="bg-white border border-slate-200 shadow-card rounded-lg overflow-hidden text-slate-900 min-h-[760px]">
+      <div className="resume-paper-preview bg-white border border-slate-200 shadow-card rounded-lg overflow-hidden text-slate-900 min-h-[760px]">
         <div className="bg-navy-900 text-white px-7 py-5">
           <h2 className="font-display text-2xl font-extrabold">{personal.full_name || 'Candidate Name'}</h2>
           {personal.target_role && (
@@ -190,7 +190,7 @@ export const ResumePreviewRenderer: React.FC<Props> = ({ templateKey, sections }
       (a, b) => (priority[a.section_type] || 20) - (priority[b.section_type] || 20)
     )
     return (
-      <div className="bg-white border border-slate-200 shadow-card rounded-lg p-7 text-slate-900 min-h-[760px] space-y-5">
+      <div className="resume-paper-preview bg-white border border-slate-200 shadow-card rounded-lg p-7 text-slate-900 min-h-[760px] space-y-5">
         <div className="border-l-4 border-electric-500 bg-slate-50 px-4 py-3.5 rounded-r-lg">
           <h2 className="font-display text-2xl font-extrabold text-navy-900">
             {personal.full_name || 'Software Engineer'}
@@ -229,7 +229,7 @@ export const ResumePreviewRenderer: React.FC<Props> = ({ templateKey, sections }
       (a, b) => (priority[a.section_type] || 20) - (priority[b.section_type] || 20)
     )
     return (
-      <div className="bg-white border border-slate-200 shadow-card rounded-lg p-8 text-slate-900 min-h-[760px] space-y-5 font-serif">
+      <div className="resume-paper-preview bg-white border border-slate-200 shadow-card rounded-lg p-8 text-slate-900 min-h-[760px] space-y-5 font-serif">
         <div className="text-center border-b-2 border-navy-700 pb-3">
           <h2 className="text-2xl font-bold text-slate-950">
             {personal.full_name || 'Candidate Name'}
@@ -255,7 +255,7 @@ export const ResumePreviewRenderer: React.FC<Props> = ({ templateKey, sections }
 
   // Template 2: Minimal ATS-Friendly (Default Single-Column)
   return (
-    <div className="bg-white border border-slate-200 shadow-card rounded-lg p-7 text-slate-900 min-h-[760px] space-y-4">
+    <div className="resume-paper-preview bg-white border border-slate-200 shadow-card rounded-lg p-7 text-slate-900 min-h-[760px] space-y-4">
       <div className="border-b-2 border-navy-900 pb-3">
         <h2 className="font-display text-2xl font-extrabold text-slate-950">
           {personal.full_name || 'Candidate Name'}

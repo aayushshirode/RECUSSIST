@@ -4,13 +4,15 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
 from fastapi import status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.exceptions import RecussistException
+from app.core.text_utils import truncate_utf8_bytes
 from app.models.resume import Resume, ResumeSection, ResumeVersion
 from app.models.user import User
 from app.schemas.resume import (
@@ -26,7 +28,7 @@ from app.services.resume_parser_service import parse_resume_file
 
 
 def write_bytes_atomically(target_path: Path, data: bytes) -> None:
-    """Write file atomically using temp file + fsync + replace for durability."""
+    """Write file atomically using temp file + fsync + replace with brief Windows lock retry."""
     target_path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(dir=str(target_path.parent), prefix=".tmp_")
     try:
@@ -34,10 +36,20 @@ def write_bytes_atomically(target_path: Path, data: bytes) -> None:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp_name, target_path)
+        for attempt in range(5):
+            try:
+                os.replace(tmp_name, target_path)
+                break
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.06)
     except Exception:
         if os.path.exists(tmp_name):
-            os.unlink(tmp_name)
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
         raise
 
 
@@ -64,6 +76,10 @@ def serialize_resume_summary(resume: Resume) -> ResumeSummaryOut:
 def get_owned_resume_or_404(db: Session, resume_id: int, user_id: int) -> Resume:
     resume = (
         db.query(Resume)
+        .options(
+            joinedload(Resume.template),
+            joinedload(Resume.versions).joinedload(ResumeVersion.template),
+        )
         .filter(Resume.id == resume_id, Resume.owner_user_id == user_id)
         .first()
     )
@@ -79,6 +95,7 @@ def get_owned_resume_or_404(db: Session, resume_id: int, user_id: int) -> Resume
 def serialize_resume_detail(db: Session, resume: Resume) -> ResumeDetailOut:
     current_version = (
         db.query(ResumeVersion)
+        .options(joinedload(ResumeVersion.sections), joinedload(ResumeVersion.template))
         .filter(
             ResumeVersion.resume_id == resume.id,
             ResumeVersion.version_no == resume.current_version_no,
@@ -173,9 +190,9 @@ def handle_resume_upload(
     write_bytes_atomically(target_path, validated.raw_bytes)
 
     resolved_title = (
-        title.strip()[:200]
+        truncate_utf8_bytes(title.strip(), 200)
         if title and title.strip()
-        else Path(validated.sanitized_original_name).stem[:200] or "Uploaded Resume"
+        else truncate_utf8_bytes(Path(validated.sanitized_original_name).stem, 200) or "Uploaded Resume"
     )
 
     try:
@@ -183,7 +200,7 @@ def handle_resume_upload(
             owner_user_id=user.id,
             title=resolved_title,
             category="ORIGINAL_UPLOAD",
-            original_filename=validated.sanitized_original_name,
+            original_filename=truncate_utf8_bytes(validated.sanitized_original_name, 255) or "resume",
             stored_filename=stored_filename,
             file_type=validated.file_type,
             mime_type=validated.mime_type,
@@ -218,11 +235,11 @@ def handle_resume_upload(
                     resume_id=resume.id,
                     resume_version_id=version.id,
                     section_type=sec["section_type"],
-                    section_title=sec["section_title"],
+                    section_title=truncate_utf8_bytes(sec["section_title"], 120) or "Section",
                     sort_order=sec["sort_order"],
                     is_visible=sec["is_visible"],
-                    structured_data_json=json.dumps(sec["structured_data"]),
-                    plain_text=sec.get("plain_text"),
+                    structured_data_json=json.dumps(sec.get("structured_data") or {}) or "{}",
+                    plain_text=(sec.get("plain_text") or None),
                 )
             )
 

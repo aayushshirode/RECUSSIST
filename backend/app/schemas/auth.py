@@ -254,6 +254,7 @@ class UserProfileOut(BaseModel):
     portfolio_url: str | None = None
     location: str | None = None
     avatar_url: str | None = None
+    theme_preference: str = "bright-white"
 
 
 class UserOut(BaseModel):
@@ -263,11 +264,33 @@ class UserOut(BaseModel):
     full_name: str
     email: str
     mobile_number: str
+    role: str = "USER"
     is_mobile_verified: bool
     two_factor_enabled: bool
+    must_change_password: bool = False
+    suspended_at: datetime | None = None
     last_login_at: datetime | None = None
     created_at: datetime
     profile: UserProfileOut | None = None
+
+
+class ForceChangePasswordPayload(BaseModel):
+    current_password: str = Field(..., min_length=1)
+    new_password: str
+    confirm_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def check_strength(cls, v: str) -> str:
+        return validate_strong_password(v)
+
+    @model_validator(mode="after")
+    def check_match(self) -> "ForceChangePasswordPayload":
+        if self.new_password != self.confirm_password:
+            raise ValueError("Passwords do not match.")
+        if self.current_password == self.new_password:
+            raise ValueError("New password must differ from your current password.")
+        return self
 
 
 class AuthTokensResponse(BaseModel):

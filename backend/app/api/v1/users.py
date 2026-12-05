@@ -1,5 +1,6 @@
 """User Profile and Avatar API endpoints (/api/v1/users/*)."""
 
+from pydantic import BaseModel
 from fastapi import APIRouter, Depends, File, Request, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
@@ -14,8 +15,26 @@ from app.services import auth_service, user_service
 router = APIRouter(prefix="/users", tags=["Users & Profile"])
 
 
+class ThemeUpdatePayload(BaseModel):
+    theme_preference: str
+
+
 def _client_ip(request: Request) -> str | None:
     return request.client.host if request.client else None
+
+
+@router.put("/theme", response_model=UserOut)
+def update_theme(
+    request: Request,
+    payload: ThemeUpdatePayload,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserOut:
+    """Persist user's chosen UI theme ('midnight-black', 'navy-blue', 'emerald-green', 'bright-white') in Oracle."""
+    updated = user_service.update_theme_preference(
+        db, user=current_user, theme=payload.theme_preference, ip_address=_client_ip(request)
+    )
+    return auth_service.serialize_user(updated)
 
 
 @router.get("/profile", response_model=UserOut)
