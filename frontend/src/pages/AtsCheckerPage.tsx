@@ -243,7 +243,7 @@ export const AtsCheckerPage: React.FC = () => {
             <input
               value={uploadTitle}
               onChange={(e) => setUploadTitle(e.target.value)}
-              placeholder="Optional custom document title (e.g., Backend Engineer CV)"
+              placeholder="Enter resume title"
               className="mt-3 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-electric-500 focus:outline-none"
             />
             <div
@@ -439,7 +439,7 @@ export const AtsCheckerPage: React.FC = () => {
                 <input
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
-                  placeholder="e.g., Python Backend Developer"
+                  placeholder="Enter job title"
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                 />
               </div>
@@ -448,7 +448,7 @@ export const AtsCheckerPage: React.FC = () => {
                 <input
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  placeholder="Optional"
+                  placeholder="Enter company name"
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                 />
               </div>
@@ -462,7 +462,7 @@ export const AtsCheckerPage: React.FC = () => {
                 rows={7}
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
-                placeholder="Paste required skills, preferred qualifications, responsibilities..."
+                placeholder="Paste job description"
                 className="mt-1 w-full rounded-xl border border-slate-300 p-3.5 text-sm focus:border-electric-500 focus:outline-none focus:ring-2 focus:ring-electric-100"
               />
             </div>

@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '../context/AuthContext'
 import { ThemeProvider } from '../context/ThemeContext'
 import { RegisterPage } from '../pages/RegisterPage'
 import { LoginPage } from '../pages/LoginPage'
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher'
 import { GlobalFooter } from '../components/common/GlobalFooter'
+import { DashboardLayout } from '../components/layout/DashboardLayout'
 import { OtpPinInput } from '../components/auth/OtpPinInput'
 import { ResumePreviewRenderer } from '../components/templates/ResumePreviewRenderer'
 import type { ResumeSectionPayload } from '../types'
@@ -57,7 +58,7 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </AuthProvider>
 )
 
-describe('RECUSSIST UI/UX, Cyclic Theme Switcher, Auth & Templates', () => {
+describe('Recussist UI/UX, Cyclic Theme Switcher, Auth, Sidebar & Templates', () => {
   it('updates specialization dropdown dynamically and includes Back to Login on RegisterPage', () => {
     render(
       <TestWrapper>
@@ -65,7 +66,10 @@ describe('RECUSSIST UI/UX, Cyclic Theme Switcher, Auth & Templates', () => {
       </TestWrapper>
     )
 
-    expect(screen.getByText('Create Your RECUSSIST Account')).toBeInTheDocument()
+    expect(screen.getByText('Create Your Recussist Account')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Enter your name')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Enter your email')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Enter mobile number')).toBeInTheDocument()
     expect(screen.getByText(/Back to Login/i)).toBeInTheDocument()
 
     const selects = screen.getAllByRole('combobox')
@@ -88,7 +92,7 @@ describe('RECUSSIST UI/UX, Cyclic Theme Switcher, Auth & Templates', () => {
     expect(screen.getByText(/Forgot password\?/i)).toBeInTheDocument()
     expect(screen.getByText(/Create an account/i)).toBeInTheDocument()
 
-    const pwdInput = screen.getByPlaceholderText('Enter your password') as HTMLInputElement
+    const pwdInput = screen.getByPlaceholderText('Enter password') as HTMLInputElement
     expect(pwdInput.type).toBe('password')
     fireEvent.click(screen.getByLabelText('Show password'))
     expect(pwdInput.type).toBe('text')
@@ -142,14 +146,55 @@ describe('RECUSSIST UI/UX, Cyclic Theme Switcher, Auth & Templates', () => {
     expect(onChange).toHaveBeenCalledWith('482910')
   })
 
-  it('renders GlobalFooter with copyright and RECUSSIST branding', () => {
+  it('renders GlobalFooter with sequential left-aligned details and centered Recussist copyright', () => {
     render(
       <TestWrapper>
         <GlobalFooter />
       </TestWrapper>
     )
-    expect(screen.getByText('RECUSSIST')).toBeInTheDocument()
-    expect(screen.getByText(/© 2026 RECUSSIST\. All Rights Reserved\./)).toBeInTheDocument()
+    expect(screen.getByText('Name:')).toBeInTheDocument()
+    expect(screen.getByText('Email:')).toBeInTheDocument()
+    expect(screen.getByText('Contact:')).toBeInTheDocument()
+    expect(screen.getByText('+91 78218 94135')).toBeInTheDocument()
+    const copyright = screen.getByText(/© 2026 Recussist\. All Rights Reserved\./)
+    expect(copyright).toBeInTheDocument()
+    expect(copyright.className).toContain('text-center')
+  })
+
+  it('toggles DashboardLayout sidebar minimize/maximize cleanly and persists collapsed state', () => {
+    localStorage.removeItem('recussist_sidebar_collapsed')
+    const { container } = render(
+      <AuthProvider>
+        <ThemeProvider>
+          <MemoryRouter initialEntries={['/dashboard']}>
+            <Routes>
+              <Route element={<DashboardLayout />}>
+                <Route path="/dashboard" element={<div>Workspace Body</div>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </ThemeProvider>
+      </AuthProvider>
+    )
+
+    const aside = container.querySelector('aside')
+    expect(aside).not.toBeNull()
+    expect(aside?.getAttribute('data-collapsed')).toBe('false')
+    expect(aside?.className).toContain('w-64')
+
+    const minimizeBtn = screen.getByLabelText('Minimize sidebar')
+    fireEvent.click(minimizeBtn)
+
+    expect(aside?.getAttribute('data-collapsed')).toBe('true')
+    expect(aside?.className).toContain('w-20')
+    expect(localStorage.getItem('recussist_sidebar_collapsed')).toBe('true')
+
+    const maximizeBtn = screen.getByLabelText('Maximize sidebar')
+    fireEvent.click(maximizeBtn)
+
+    expect(aside?.getAttribute('data-collapsed')).toBe('false')
+    expect(aside?.className).toContain('w-64')
+    expect(localStorage.getItem('recussist_sidebar_collapsed')).toBe('false')
   })
 
   it('renders all 4 distinct resume templates with paper isolation class', () => {

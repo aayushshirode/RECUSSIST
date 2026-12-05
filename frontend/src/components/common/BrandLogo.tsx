@@ -3,13 +3,18 @@ import React from 'react'
 interface BrandLogoProps {
   light?: boolean
   compact?: boolean
+  iconOnly?: boolean
 }
 
 /**
  * Custom RECUSSIST Brand Mark:
  * Combines a folded career document silhouette, upward progress chevron, and AI node accent.
  */
-export const BrandLogo: React.FC<BrandLogoProps> = ({ light = false, compact = false }) => {
+export const BrandLogo: React.FC<BrandLogoProps> = ({
+  light = false,
+  compact = false,
+  iconOnly = false,
+}) => {
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <div
@@ -57,24 +62,26 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ light = false, compact = f
           <circle cx="24" cy="15.5" r="2" fill="#93C5FD" />
         </svg>
       </div>
-      <div className="leading-tight">
-        <span
-          className={`font-display text-lg font-extrabold tracking-tight ${
-            light ? 'text-white' : ''
-          }`}
-          style={!light ? { color: 'var(--text-primary)' } : undefined}
-        >
-          RECUSSIST
-        </span>
-        {!compact && (
-          <p
-            className="text-[11px] font-medium"
-            style={{ color: light ? 'rgba(226,232,240,0.85)' : 'var(--text-muted)' }}
+      {!iconOnly && (
+        <div className="leading-tight">
+          <span
+            className={`font-display text-lg font-extrabold tracking-tight ${
+              light ? 'text-white' : ''
+            }`}
+            style={!light ? { color: 'var(--text-primary)' } : undefined}
           >
-            Resume Intelligence
-          </p>
-        )}
-      </div>
+            RECUSSIST
+          </span>
+          {!compact && (
+            <p
+              className="text-[11px] font-medium"
+              style={{ color: light ? 'rgba(226,232,240,0.85)' : 'var(--text-muted)' }}
+            >
+              Resume Intelligence
+            </p>
+          )}
+        </div>
+      )}
     </div>
   )
 }

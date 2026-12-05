@@ -31,7 +31,7 @@ from app.services.resume_parser_service import (
 from app.services.resume_upload_service import get_owned_resume_or_404
 
 ATS_DISCLAIMER = (
-    "This score is an estimated ATS compatibility assessment computed using RECUSSIST's transparent "
+    "This score is an estimated ATS compatibility assessment computed using Recussist's transparent "
     "scoring rules, not a guaranteed score from every employer's proprietary applicant tracking system."
 )
 

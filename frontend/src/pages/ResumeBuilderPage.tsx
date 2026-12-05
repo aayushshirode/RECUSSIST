@@ -250,7 +250,7 @@ export const ResumeBuilderPage: React.FC = () => {
           title,
           template_key: templateKey,
           sections: normalized,
-          change_summary: 'Created in RECUSSIST Builder',
+          change_summary: 'Created in Recussist Builder',
         })
         setSuccessMsg(`Created "${created.title}" in your Resume Library (v1 PDF saved).`)
         setMode('update')
@@ -467,7 +467,7 @@ export const ResumeBuilderPage: React.FC = () => {
             <input
               value={changeSummary}
               onChange={(e) => setChangeSummary(e.target.value)}
-              placeholder="Revision summary note"
+              placeholder="Enter revision note"
               className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs"
             />
           )}
@@ -616,7 +616,7 @@ export const ResumeBuilderPage: React.FC = () => {
                             plain_text: e.target.value,
                           }))
                         }
-                        placeholder="Write concise, factual career overview..."
+                        placeholder="Write career summary"
                         className="w-full rounded-lg border border-slate-300 p-2.5 text-xs"
                       />
                     </div>
@@ -669,7 +669,7 @@ export const ResumeBuilderPage: React.FC = () => {
                             plain_text: arr.join(', '),
                           }))
                         }}
-                        placeholder="e.g., Python, FastAPI, React, Oracle SQL"
+                        placeholder="Enter skills"
                         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
                       />
                     </div>
@@ -681,7 +681,7 @@ export const ResumeBuilderPage: React.FC = () => {
                         <div key={i} className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
                           <div className="grid gap-2 sm:grid-cols-2">
                             <input
-                              placeholder="Degree / Diploma"
+                              placeholder="Enter degree"
                               value={edu.degree || ''}
                               onChange={(e) => {
                                 const items = [...(sec.structured_data?.items || [])]
@@ -694,7 +694,7 @@ export const ResumeBuilderPage: React.FC = () => {
                               className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                             />
                             <input
-                              placeholder="Institution"
+                              placeholder="Enter institution"
                               value={edu.institution || ''}
                               onChange={(e) => {
                                 const items = [...(sec.structured_data?.items || [])]
@@ -707,7 +707,7 @@ export const ResumeBuilderPage: React.FC = () => {
                               className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                             />
                             <input
-                              placeholder="Years (e.g., 2023 - 2026)"
+                              placeholder="Enter years"
                               value={edu.year || ''}
                               onChange={(e) => {
                                 const items = [...(sec.structured_data?.items || [])]
@@ -721,7 +721,7 @@ export const ResumeBuilderPage: React.FC = () => {
                             />
                             <div className="flex gap-2">
                               <input
-                                placeholder="CGPA / %"
+                                placeholder="Enter grade or CGPA"
                                 value={edu.grade || ''}
                                 onChange={(e) => {
                                   const items = [...(sec.structured_data?.items || [])]
@@ -777,7 +777,7 @@ export const ResumeBuilderPage: React.FC = () => {
                         <div key={i} className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
                           <div className="grid gap-2 sm:grid-cols-3">
                             <input
-                              placeholder="Role / Title"
+                              placeholder="Enter job title"
                               value={item.title || item.role || ''}
                               onChange={(e) => {
                                 const items = [...(sec.structured_data?.items || [])]
@@ -790,7 +790,7 @@ export const ResumeBuilderPage: React.FC = () => {
                               className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                             />
                             <input
-                              placeholder="Company / Organization"
+                              placeholder="Enter company name"
                               value={item.company || item.organization || ''}
                               onChange={(e) => {
                                 const items = [...(sec.structured_data?.items || [])]
@@ -808,7 +808,7 @@ export const ResumeBuilderPage: React.FC = () => {
                             />
                             <div className="flex gap-1.5">
                               <input
-                                placeholder="Duration"
+                                placeholder="Enter duration"
                                 value={item.duration || ''}
                                 onChange={(e) => {
                                   const items = [...(sec.structured_data?.items || [])]
@@ -838,7 +838,7 @@ export const ResumeBuilderPage: React.FC = () => {
                           </div>
                           <textarea
                             rows={3}
-                            placeholder="One achievement bullet per line"
+                            placeholder="Enter achievement bullets"
                             value={(item.bullets || []).join('\n')}
                             onChange={(e) => {
                               const items = [...(sec.structured_data?.items || [])]
@@ -904,7 +904,7 @@ export const ResumeBuilderPage: React.FC = () => {
                         <div key={i} className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
                           <div className="grid gap-2 sm:grid-cols-2">
                             <input
-                              placeholder="Project Name"
+                              placeholder="Enter project name"
                               value={proj.name || ''}
                               onChange={(e) => {
                                 const items = [...(sec.structured_data?.items || [])]
@@ -918,7 +918,7 @@ export const ResumeBuilderPage: React.FC = () => {
                             />
                             <div className="flex gap-1.5">
                               <input
-                                placeholder="Tech Stack (comma-separated)"
+                                placeholder="Enter tech stack"
                                 value={(proj.tech_stack || []).join(', ')}
                                 onChange={(e) => {
                                   const items = [...(sec.structured_data?.items || [])]
@@ -951,7 +951,7 @@ export const ResumeBuilderPage: React.FC = () => {
                           </div>
                           <textarea
                             rows={2}
-                            placeholder="Project outcomes & bullet points (one per line)"
+                            placeholder="Enter project highlights"
                             value={(proj.bullets || []).join('\n')}
                             onChange={(e) => {
                               const items = [...(sec.structured_data?.items || [])]
@@ -1014,7 +1014,7 @@ export const ResumeBuilderPage: React.FC = () => {
                   {(sec.section_type === 'CERTIFICATIONS' || sec.section_type === 'ACHIEVEMENTS') && (
                     <textarea
                       rows={3}
-                      placeholder="One entry per line"
+                      placeholder="Enter entries"
                       value={(sec.structured_data?.items || [])
                         .map((item: any) =>
                           typeof item === 'string'

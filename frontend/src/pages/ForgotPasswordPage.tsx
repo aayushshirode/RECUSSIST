@@ -137,7 +137,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 <input
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="you@example.com or +919876543210"
+                  placeholder="Enter email or mobile"
                   required
                   className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm"
                 />
@@ -199,6 +199,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     type={showNew ? 'text' : 'password'}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Enter new password"
                     required
                     className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm"
                   />
@@ -220,6 +221,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     type={showConf ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirm new password"
                     required
                     className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm"
                   />

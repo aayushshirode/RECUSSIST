@@ -221,7 +221,7 @@ def delete_my_feedback(
 def _format_public_name(full_name: str) -> str:
     parts = [p for p in (full_name or "").strip().split() if p]
     if not parts:
-        return "RECUSSIST User"
+        return "Recussist User"
     if len(parts) == 1:
         return parts[0]
     return f"{parts[0]} {parts[-1][0].upper()}."

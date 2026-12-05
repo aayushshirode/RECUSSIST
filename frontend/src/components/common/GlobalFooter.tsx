@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react'
 import { Mail, Phone, UserCheck } from 'lucide-react'
 import { workspaceApi } from '../../api/workspace'
 import { DEFAULT_SITE_CONFIG, type SiteConfig } from '../../constants/siteConfig'
-import { BrandLogo } from './BrandLogo'
 
 let cachedConfig: SiteConfig | null = null
 
@@ -31,25 +30,19 @@ export const GlobalFooter: React.FC = () => {
         color: 'var(--text-secondary)',
       }}
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col gap-1.5">
-          <BrandLogo compact />
-          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-            {config.tagline}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-          <div className="inline-flex items-center gap-1.5">
-            <UserCheck className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
+      <div className="mx-auto max-w-7xl">
+        {/* Sequential, one-per-line left-aligned contact block */}
+        <div className="flex flex-col items-start gap-1.5 text-left text-xs sm:text-sm">
+          <div className="flex items-center gap-2">
+            <UserCheck className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Owner:
+              Name:
             </span>
             <span>{config.owner_name || 'Configured via SUPPORT_OWNER_NAME'}</span>
           </div>
 
-          <div className="inline-flex items-center gap-1.5">
-            <Mail className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
+          <div className="flex items-center gap-2">
+            <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
               Email:
             </span>
@@ -66,27 +59,30 @@ export const GlobalFooter: React.FC = () => {
             )}
           </div>
 
-          <div className="inline-flex items-center gap-1.5">
-            <Phone className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
+          <div className="flex items-center gap-2">
+            <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Phone:
+              Contact:
             </span>
-            {config.contact_phone ? (
-              <a
-                href={`tel:${config.contact_phone}`}
-                className="hover:underline"
-                style={{ color: 'var(--accent-text)' }}
-              >
-                {config.contact_phone}
-              </a>
-            ) : (
-              <span>Configured via SUPPORT_CONTACT_PHONE</span>
-            )}
+            <a
+              href={`tel:${(config.contact_phone || '+91 78218 94135').replace(/\s+/g, '')}`}
+              className="hover:underline"
+              style={{ color: 'var(--accent-text)' }}
+            >
+              {config.contact_phone || '+91 78218 94135'}
+            </a>
           </div>
         </div>
 
-        <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-          {config.copyright_text}
+        {/* Centered copyright block underneath */}
+        <div
+          className="mt-5 border-t pt-4 text-center text-xs font-medium"
+          style={{
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-muted)',
+          }}
+        >
+          © 2026 Recussist. All Rights Reserved.
         </div>
       </div>
     </footer>

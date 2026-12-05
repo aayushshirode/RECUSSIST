@@ -114,7 +114,7 @@ export const LandingPage: React.FC = () => {
                 className="mt-5 max-w-2xl text-lg leading-relaxed"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                RECUSSIST combines transparent deterministic ATS scoring, server-side AI writing
+                Recussist combines transparent deterministic ATS scoring, server-side AI writing
                 assistance, structured PDF &amp; DOCX extraction, and versioned resume document
                 management backed by Oracle Database 21c.
               </p>
@@ -307,7 +307,7 @@ export const LandingPage: React.FC = () => {
                 <div>
                   <h2 className="font-display text-2xl font-extrabold">User Reviews &amp; Ratings</h2>
                   <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                    Verified feedback submitted by RECUSSIST users
+                    Verified feedback submitted by Recussist users
                   </p>
                 </div>
                 <div

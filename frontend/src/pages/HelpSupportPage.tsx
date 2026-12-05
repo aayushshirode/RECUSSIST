@@ -118,7 +118,7 @@ export const HelpSupportPage: React.FC = () => {
       <div>
         <h1 className="font-display text-2xl font-extrabold">Help, Support &amp; Feedback</h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-          Contact RECUSSIST support, rate your experience, and explore ATS transparency rules.
+          Contact Recussist support, rate your experience, and explore ATS transparency rules.
         </p>
       </div>
 
@@ -142,7 +142,7 @@ export const HelpSupportPage: React.FC = () => {
           <div className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
             <p className="flex items-center gap-2">
               <UserCheck className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-              <span className="font-semibold">Owner:</span>{' '}
+              <span className="font-semibold">Name:</span>{' '}
               {siteConfig.owner_name || 'Configured via SUPPORT_OWNER_NAME'}
             </p>
             <p className="flex items-center gap-2">
@@ -152,8 +152,8 @@ export const HelpSupportPage: React.FC = () => {
             </p>
             <p className="flex items-center gap-2">
               <Phone className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-              <span className="font-semibold">Phone:</span>{' '}
-              {siteConfig.contact_phone || 'Configured via SUPPORT_CONTACT_PHONE'}
+              <span className="font-semibold">Contact:</span>{' '}
+              {siteConfig.contact_phone || '+91 78218 94135'}
             </p>
           </div>
         </div>
@@ -201,7 +201,7 @@ export const HelpSupportPage: React.FC = () => {
             <input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Briefly describe your question or issue"
+              placeholder="Enter subject"
               required
               minLength={3}
               className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm"
@@ -215,7 +215,7 @@ export const HelpSupportPage: React.FC = () => {
               rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Share details so we can help quickly..."
+              placeholder="Enter message"
               required
               minLength={10}
               className="mt-1.5 w-full rounded-xl border p-3.5 text-sm"
@@ -243,7 +243,7 @@ export const HelpSupportPage: React.FC = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
-              <h2 className="font-display text-lg font-bold">Rate RECUSSIST</h2>
+              <h2 className="font-display text-lg font-bold">Rate Recussist</h2>
             </div>
             {publicReviews && (
               <span
@@ -295,7 +295,7 @@ export const HelpSupportPage: React.FC = () => {
               rows={3}
               value={reviewText}
               onChange={(e) => setReviewText(e.target.value)}
-              placeholder="Share what you liked or what can be improved..."
+              placeholder="Write a review"
               className="mt-1.5 w-full rounded-xl border p-3.5 text-sm"
             />
           </div>
@@ -455,7 +455,7 @@ export const HelpSupportPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-5 w-5" style={{ color: 'var(--accent-primary)' }} />
           <h2 className="font-display text-lg font-bold">
-            How RECUSSIST Calculates Your 100-Point ATS Score
+            How Recussist Calculates Your 100-Point ATS Score
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -485,7 +485,7 @@ export const HelpSupportPage: React.FC = () => {
         <div className="flex items-start gap-2 pt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
           <HelpCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            Editing an uploaded resume never overwrites your original file; RECUSSIST always stores
+            Editing an uploaded resume never overwrites your original file; Recussist always stores
             an immutable new version snapshot.
           </span>
         </div>

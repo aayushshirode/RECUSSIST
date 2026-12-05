@@ -100,7 +100,7 @@ export const ForcePasswordChangePage: React.FC = () => {
           </h1>
           <p className="mt-1.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
             Signed in as <span className="font-semibold">{user?.email}</span>. For security, you
-            must replace the initial provisioned password before accessing RECUSSIST.
+            must replace the initial provisioned password before accessing Recussist.
           </p>
 
           {errorMsg && (
@@ -120,6 +120,7 @@ export const ForcePasswordChangePage: React.FC = () => {
                   type={showCurr ? 'text' : 'password'}
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Enter current password"
                   required
                   className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm focus:outline-none focus:ring-2"
                 />
@@ -143,6 +144,7 @@ export const ForcePasswordChangePage: React.FC = () => {
                   type={showNew ? 'text' : 'password'}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Enter new password"
                   required
                   className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm focus:outline-none focus:ring-2"
                 />
@@ -184,6 +186,7 @@ export const ForcePasswordChangePage: React.FC = () => {
                   type={showConf ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirm new password"
                   required
                   className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm focus:outline-none focus:ring-2"
                 />

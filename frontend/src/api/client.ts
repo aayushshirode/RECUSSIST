@@ -137,7 +137,7 @@ export function extractApiError(error: unknown): string {
     if (data?.detail) return data.detail
 
     if (!error.response) {
-      return 'Unable to reach the RECUSSIST backend service. Please verify the API server is running.'
+      return 'Unable to reach the Recussist backend service. Please verify the API server is running.'
     }
     if (status === 503) {
       return 'Backend service is temporarily unavailable. Ensure FastAPI and Oracle XE are running.'

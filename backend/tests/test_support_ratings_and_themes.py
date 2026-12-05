@@ -64,8 +64,8 @@ def test_support_tickets_ratings_and_ownership_protection(client, cleanup_regist
     # Site config returns structured centralized fields
     cfg = client.get("/api/v1/support/site-config")
     assert cfg.status_code == 200
-    assert cfg.json()["brand_name"] == "RECUSSIST"
-    assert cfg.json()["copyright_text"] == "© 2026 RECUSSIST. All Rights Reserved."
+    assert cfg.json()["brand_name"] == "Recussist"
+    assert cfg.json()["copyright_text"] == "© 2026 Recussist. All Rights Reserved."
 
     # Submit support ticket
     t_resp = client.post(

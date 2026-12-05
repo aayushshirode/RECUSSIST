@@ -198,7 +198,7 @@ export const AdminConsolePage: React.FC = () => {
                   <input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search customer name, email, or mobile..."
+                    placeholder="Search customers"
                     className="h-10 w-full rounded-xl border pl-9 pr-3 text-xs"
                   />
                 </div>
@@ -380,7 +380,7 @@ export const AdminConsolePage: React.FC = () => {
                     <div className="flex gap-2">
                       <input
                         defaultValue={t.admin_notes || ''}
-                        placeholder="Add response / administrative note..."
+                        placeholder="Enter admin note"
                         id={`note-${t.id}`}
                         className="h-9 flex-1 rounded-lg border px-3 text-xs"
                       />
@@ -550,7 +550,7 @@ export const AdminConsolePage: React.FC = () => {
               onChange={(e) => setSuspendTarget({ ...suspendTarget, reason: e.target.value })}
               required
               minLength={4}
-              placeholder="Reason for suspension"
+              placeholder="Enter suspension reason"
               className="h-10 w-full rounded-lg border px-3 text-sm"
             />
             <div className="flex justify-end gap-2">

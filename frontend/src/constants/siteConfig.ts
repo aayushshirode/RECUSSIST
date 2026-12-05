@@ -46,10 +46,10 @@ export interface SiteConfig {
 }
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
-  brand_name: 'RECUSSIST',
+  brand_name: 'Recussist',
   tagline: 'Build Smarter. Score Higher. Get Hired.',
   owner_name: import.meta.env.VITE_OWNER_NAME || null,
   contact_email: import.meta.env.VITE_CONTACT_EMAIL || null,
-  contact_phone: import.meta.env.VITE_CONTACT_PHONE || null,
-  copyright_text: '© 2026 RECUSSIST. All Rights Reserved.',
+  contact_phone: import.meta.env.VITE_CONTACT_PHONE || '+91 78218 94135',
+  copyright_text: '© 2026 Recussist. All Rights Reserved.',
 }

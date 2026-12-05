@@ -183,7 +183,7 @@ export const SettingsPage: React.FC = () => {
         <div className="grid gap-3 sm:grid-cols-3">
           <input
             type="password"
-            placeholder="Current Password"
+            placeholder="Current password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             required
@@ -191,7 +191,7 @@ export const SettingsPage: React.FC = () => {
           />
           <input
             type="password"
-            placeholder="New Password"
+            placeholder="New password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             required
@@ -199,7 +199,7 @@ export const SettingsPage: React.FC = () => {
           />
           <input
             type="password"
-            placeholder="Confirm New Password"
+            placeholder="Confirm password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required
@@ -296,7 +296,7 @@ export const SettingsPage: React.FC = () => {
           </p>
           <input
             type="password"
-            placeholder="Confirm Password"
+            placeholder="Enter password"
             value={deletePassword}
             onChange={(e) => setDeletePassword(e.target.value)}
             required

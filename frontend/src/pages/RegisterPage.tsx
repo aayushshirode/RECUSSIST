@@ -355,7 +355,7 @@ export const RegisterPage: React.FC = () => {
             <form onSubmit={form1.handleSubmit(handleStep1Submit)} className="space-y-5">
               <div>
                 <h1 className="font-display text-2xl font-extrabold">
-                  Create Your RECUSSIST Account
+                  Create Your Recussist Account
                 </h1>
                 <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
                   Enter your personal and academic or professional profile details.
@@ -369,7 +369,7 @@ export const RegisterPage: React.FC = () => {
                   </label>
                   <input
                     {...form1.register('full_name')}
-                    placeholder="e.g., Aarav Sharma"
+                    placeholder="Enter your name"
                     className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2"
                   />
                   {form1.formState.errors.full_name && (
@@ -386,7 +386,7 @@ export const RegisterPage: React.FC = () => {
                   <input
                     type="email"
                     {...form1.register('email')}
-                    placeholder="you@example.com"
+                    placeholder="Enter your email"
                     className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2"
                   />
                   {form1.formState.errors.email && (
@@ -430,7 +430,7 @@ export const RegisterPage: React.FC = () => {
                     </select>
                     <input
                       {...form1.register('mobile_number')}
-                      placeholder="9876543210"
+                      placeholder="Enter mobile number"
                       inputMode="numeric"
                       className="h-11 min-w-0 flex-1 rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2"
                     />
@@ -499,7 +499,7 @@ export const RegisterPage: React.FC = () => {
                   </label>
                   <input
                     {...form1.register('custom_specialization')}
-                    placeholder="Enter your exact specialization"
+                    placeholder="Enter specialization"
                     className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2"
                   />
                   {form1.formState.errors.custom_specialization && (
@@ -627,7 +627,7 @@ export const RegisterPage: React.FC = () => {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     {...form3.register('password')}
-                    placeholder="Create a strong password"
+                    placeholder="Enter password"
                     className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm focus:outline-none focus:ring-2"
                   />
                   <button
@@ -708,7 +708,7 @@ export const RegisterPage: React.FC = () => {
                   <input
                     type={showConfirm ? 'text' : 'password'}
                     {...form3.register('confirm_password')}
-                    placeholder="Re-enter your password"
+                    placeholder="Confirm password"
                     className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm focus:outline-none focus:ring-2"
                   />
                   <button

@@ -461,7 +461,7 @@ export const ProfilePage: React.FC = () => {
             <input
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value)}
-              placeholder="e.g., Full-Stack Python Developer"
+              placeholder="Enter target role"
               className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm"
             />
           </div>
@@ -472,7 +472,7 @@ export const ProfilePage: React.FC = () => {
             <input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g., Pune, India"
+              placeholder="Enter city, country"
               className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm"
             />
           </div>
@@ -483,7 +483,7 @@ export const ProfilePage: React.FC = () => {
             <input
               value={linkedinUrl}
               onChange={(e) => setLinkedinUrl(e.target.value)}
-              placeholder="https://linkedin.com/in/..."
+              placeholder="Enter LinkedIn URL"
               className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm"
             />
           </div>
@@ -494,7 +494,7 @@ export const ProfilePage: React.FC = () => {
             <input
               value={githubUrl}
               onChange={(e) => setGithubUrl(e.target.value)}
-              placeholder="https://github.com/..."
+              placeholder="Enter GitHub URL"
               className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm"
             />
           </div>
@@ -505,7 +505,7 @@ export const ProfilePage: React.FC = () => {
             <input
               value={portfolioUrl}
               onChange={(e) => setPortfolioUrl(e.target.value)}
-              placeholder="https://..."
+              placeholder="Enter portfolio URL"
               className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm"
             />
           </div>
@@ -519,7 +519,7 @@ export const ProfilePage: React.FC = () => {
             rows={3}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            placeholder="Brief professional summary about your experience and career goals..."
+            placeholder="Write a short bio"
             className="mt-1.5 w-full rounded-xl border p-3.5 text-sm"
           />
         </div>

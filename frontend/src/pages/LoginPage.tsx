@@ -146,7 +146,7 @@ export const LoginPage: React.FC = () => {
                 </label>
                 <input
                   {...form.register('identifier')}
-                  placeholder="you@example.com or +919876543210"
+                  placeholder="Enter email or mobile"
                   className="mt-1.5 h-11 w-full rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2"
                 />
                 {form.formState.errors.identifier && (
@@ -173,7 +173,7 @@ export const LoginPage: React.FC = () => {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     {...form.register('password')}
-                    placeholder="Enter your password"
+                    placeholder="Enter password"
                     className="h-11 w-full rounded-xl border px-3.5 pr-10 text-sm focus:outline-none focus:ring-2"
                   />
                   <button
@@ -269,7 +269,7 @@ export const LoginPage: React.FC = () => {
           )}
 
           <p className="mt-6 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-            New to RECUSSIST?{' '}
+            New to Recussist?{' '}
             <Link
               to="/register"
               className="font-semibold hover:underline"

@@ -6,12 +6,12 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class SiteConfigOut(BaseModel):
-    brand_name: str = "RECUSSIST"
+    brand_name: str = "Recussist"
     tagline: str = "Build Smarter. Score Higher. Get Hired."
     owner_name: str | None = None
     contact_email: str | None = None
     contact_phone: str | None = None
-    copyright_text: str = "© 2026 RECUSSIST. All Rights Reserved."
+    copyright_text: str = "© 2026 Recussist. All Rights Reserved."
 
 
 class SupportTicketCreatePayload(BaseModel):

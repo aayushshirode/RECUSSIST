@@ -52,7 +52,7 @@ def send_otp_sms(mobile_number: str, otp_code: str, purpose: str) -> SmsDelivery
             f"{settings.TWILIO_ACCOUNT_SID}/Messages.json"
         )
         body_text = (
-            f"Your RECUSSIST verification code is {otp_code}. "
+            f"Your Recussist verification code is {otp_code}. "
             f"Valid for {settings.OTP_EXPIRY_MINUTES} minutes. Do not share this code."
         )
         try:

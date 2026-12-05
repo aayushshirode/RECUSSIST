@@ -55,7 +55,7 @@ export const DashboardPage: React.FC = () => {
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-electric-300">
-              RECUSSIST Career Workspace
+              Recussist Career Workspace
             </p>
             <h1 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">
               Welcome back, {user?.full_name?.split(' ')[0]}
