@@ -1,0 +1,1 @@
+"""RECUSSIST FastAPI Backend Application."""
